@@ -8,7 +8,8 @@
 \usepackage{microtype}
 \usepackage{enumitem}
 \usepackage{tikz}
-\usepackage[hidelinks]{hyperref}
+\definecolor{darkblue}{rgb}{0,0,0.55}
+\usepackage[colorlinks=true,linkcolor=darkblue,citecolor=darkblue,urlcolor=darkblue,filecolor=darkblue]{hyperref}
 \hypersetup{pdftitle={The one-third theorem for primitive sorting networks},pdfauthor={Rayan Bensalem}}
 
 \newtheorem{theorem}{Theorem}
@@ -811,19 +812,19 @@ The formal proofs contain no \texttt{sorry}, the keyword that marks a missing pr
 
 \section*{Acknowledgements}
 
-The author used an AI assistant (Claude, Anthropic) for the proofs, the computations, the writing and the Lean formalization. The results were checked by computer for small $n$ (Section~\ref{sec:checks}), and Theorems~\ref{thm:main}, \ref{thm:sharp}, \ref{thm:triples} and~\ref{thm:quads} were formally verified in Lean~4.
+The author used an AI assistant (Claude, Anthropic) for 2 proofs (the triple lemma (C4, Theorem~\ref{thm:triples}) and the four-line lemma (C5, Theorem~\ref{thm:quads})) and for the Lean formalization. The results were checked by computer for small $n$ (Section~\ref{sec:checks}), and Theorems~\ref{thm:main}, \ref{thm:sharp}, \ref{thm:triples} and~\ref{thm:quads} were formally verified in Lean~4.
 
 \begin{thebibliography}{99}
 \setlength{\itemsep}{2pt}
-\bibitem{CP} M. Chan and N. Pflueger, Relative Richardson varieties, \emph{Math. Proc. Cambridge Philos. Soc.} \textbf{175} (2023), no.~1, 161--186; arXiv:1909.12414 (the numbering is that of the preprint).
-\bibitem{D} C. Defant, Permutons from Demazure products, preprint, arXiv:2505.15630, 2025.
+\bibitem{CP} M. Chan and N. Pflueger, Relative Richardson varieties, \emph{Math. Proc. Cambridge Philos. Soc.} \textbf{175} (2023), no.~1, 161--186; \href{https://arxiv.org/abs/1909.12414}{arXiv:1909.12414} (the numbering is that of the preprint).
+\bibitem{D} C. Defant, Permutons from Demazure products, preprint, \href{https://arxiv.org/abs/2505.15630}{arXiv:2505.15630}, 2025.
 \bibitem{FW} S. Felsner and H. Weil, Sweeps, arrangements and signotopes, \emph{Discrete Appl. Math.} \textbf{109} (2001), no.~1, 67--94.
 \bibitem{GMS} G. Gutierres, R. Mamede and J. L. Santos, Commutation classes of the reduced words for the longest element of $\mathfrak{S}_n$, \emph{Electron. J. Combin.} \textbf{27} (2020), no.~2, Paper P2.21.
 \bibitem{MS} Yu.~I. Manin and V.~V. Schechtman, Arrangements of hyperplanes, higher braid groups and higher Bruhat orders, \emph{Adv. Stud. Pure Math.} \textbf{17} (1989), 289--308.
-\bibitem{P} N. Pflueger, An extended Demazure product on integer permutations via min-plus matrix multiplication, preprint, arXiv:2206.14227, 2022, revised 2026.
-\bibitem{PP} V. Pilaud and M. Pocchiola, Multitriangulations, pseudotriangulations and primitive sorting networks, preprint, arXiv:1009.5344.
-\bibitem{PS} V. Pilaud and F. Santos, The brick polytope of a sorting network, \emph{European J. Combin.} \textbf{33} (2012), no.~4, 632--662; arXiv:1103.2731.
-\bibitem{T1} A. Tiskin, Semi-local string comparison: algorithmic techniques and applications, preprint, arXiv:0707.3619.
+\bibitem{P} N. Pflueger, An extended Demazure product on integer permutations via min-plus matrix multiplication, preprint, \href{https://arxiv.org/abs/2206.14227}{arXiv:2206.14227}, 2022, revised 2026.
+\bibitem{PP} V. Pilaud and M. Pocchiola, Multitriangulations, pseudotriangulations and primitive sorting networks, preprint, \href{https://arxiv.org/abs/1009.5344}{arXiv:1009.5344}.
+\bibitem{PS} V. Pilaud and F. Santos, The brick polytope of a sorting network, \emph{European J. Combin.} \textbf{33} (2012), no.~4, 632--662; \href{https://arxiv.org/abs/1103.2731}{arXiv:1103.2731}.
+\bibitem{T1} A. Tiskin, Semi-local string comparison: algorithmic techniques and applications, preprint, \href{https://arxiv.org/abs/0707.3619}{arXiv:0707.3619}.
 \bibitem{T2} A. Tiskin, Fast distance multiplication of unit-Monge matrices, \emph{Algorithmica} \textbf{71} (2015), no.~4, 859--888.
 \end{thebibliography}
 
