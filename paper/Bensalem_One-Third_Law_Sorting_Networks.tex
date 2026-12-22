@@ -1,0 +1,830 @@
+% The one-third theorem. Compile with  latexmk -pdf Bensalem_One-Third_Law_Sorting_Networks.tex  or  tectonic Bensalem_One-Third_Law_Sorting_Networks.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{stmaryrd}
+\usepackage[hmargin=2.4cm,top=2.1cm,bottom=2.3cm]{geometry}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The one-third theorem for primitive sorting networks},pdfauthor={Rayan Bensalem}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem*{definition}{Definition}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\syn}{\operatorname{syn}}
+\newcommand{\add}{\operatorname{add}}
+\newcommand{\ob}{\operatorname{ob}}
+\newcommand{\iv}[1]{{\llbracket #1\rrbracket}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\sm}{\smallsetminus}
+
+\setlist{topsep=3pt,itemsep=1pt,parsep=0pt,partopsep=0pt,leftmargin=2.6em}
+\allowdisplaybreaks
+
+\begin{document}
+\begin{center}
+{\LARGE The one-third theorem for primitive sorting networks}\\[1.6ex]
+{\large Rayan Bensalem}\\[0.6ex]
+Numidia Institute of Technology, Algeria\\
+\href{mailto:bensalemrayanx@gmail.com}{\texttt{bensalemrayanx@gmail.com}}
+\end{center}
+
+\begin{abstract}
+\noindent A primitive sorting network on $n$ wires with the least possible number $N=\binom n2$ of comparators is a reduced word of the longest permutation of $S_n$. We call a pair of its comparators synergistic if deleting both of them leaves more $0$--$1$ inputs unsorted than the two single deletions do in total. We prove that at most $\binom{n+1}4$ pairs are synergistic, which is exactly one third of all pairs. This bound is attained for every $n\ge3$, and the networks that attain it are exactly those in which neighbouring comparators alternate. These networks form $2^{n-2}$ commutation classes. Bubble sort and odd--even transposition sort are among them, and for bubble sort we give explicit formulas. For $n\ge4$ the second largest number of synergistic pairs is $\binom{n+1}4-(n-3)$. The one-third bound, its sharpness and the underlying results on three and four lines are formally verified in Lean~4.
+\end{abstract}
+
+\section{Results}
+
+\paragraph{Networks.} Consider $n$ wires, numbered $0,\dots,n-1$ from top to bottom. The \emph{primitive comparator} $i$, for $0\le i\le n-2$, acts on wires $i$ and $i+1$: it puts the minimum of the two values on wire $i$ and the maximum on wire $i+1$. A word $w=(i_1,\dots,i_N)$ is a network whose comparators are applied from left to right. A \emph{letter} is a position $t$ in the word $w$, and it stands for the comparator $i_t$. An \emph{input} is always a vector $x\in\{0,1\}^n$. An output is \emph{sorted} if it is non-decreasing from top to bottom.
+
+Let $w$ be a \emph{reduced word of the longest permutation} $w_0$ of $S_n$, that is, a shortest word for the permutation that reverses the order. Concretely, write the sequence $(0,1,\dots,n-1)$ on the wires from top to bottom, and let letter $t$ exchange the entries on wires $i_t$ and $i_t+1$. Then the final sequence is $(n-1,\dots,1,0)$, and at each letter the upper of the two exchanged entries is the smaller one. The second property says that $w$ is shortest, because a letter changes the number of inversions by $+1$ if the upper entry is the smaller one and by $-1$ otherwise. We use only these two properties of $w$. They imply that $N=\binom n2$ and that the network $w$ sorts every input, as we will see. (It is well known that these words are exactly the primitive sorting networks with the least number of comparators; see the remark after Corollary~\ref{cor:full}. We do not use this.)
+
+For a set $S$ of letters, let $F_S$ be the set of inputs whose output is not sorted when the letters in $S$ are deleted, and let $D(S)=\abs{F_S}$. For two distinct letters $e$ and $f$, let
+\[
+  \eps(e,f)=D(\{e,f\})-D(\{e\})-D(\{f\}).
+\]
+The pair $\{e,f\}$ is \emph{synergistic} if $\eps(e,f)>0$. Let $\syn(w)$ be the number of synergistic pairs, and let $\add(w)$ be the number of pairs with $\eps(e,f)=0$.
+
+\begin{theorem}[One-third theorem]\label{thm:main}
+Let $w$ be a reduced word of $w_0$ in $S_n$, and let $N=\binom n2$ be its length. Then
+\[
+  \syn(w)\;\le\;\binom{n+1}{4}\;=\;\frac13\binom N2 .
+\]
+\end{theorem}
+
+\begin{theorem}[Sharpness]\label{thm:sharp}
+For every $n\ge3$ there is a reduced word $w$ of $w_0$ in $S_n$ with $\syn(w)=\binom{n+1}4$. So the largest value of $\syn$ is exactly one third of the number of pairs of letters, and the constant $\frac13$ in Theorem~\ref{thm:main} cannot be replaced by a smaller one for any $n\ge3$.
+\end{theorem}
+
+\paragraph{The words that attain the bound.} Two words are in the same \emph{commutation class} if one is obtained from the other by swaps of two neighbouring letters that stand for comparators $i$ and $j$ with $\abs{i-j}\ge2$. Two such comparators act on disjoint pairs of wires. So a swap does not change the output of the network, also when some letters are deleted, and the numbers $\syn(w)$ and $\add(w)$ are the same for all words of a class.
+
+The comparators that act on wire $j$, for $1\le j\le n-2$, are $j-1$ and $j$. We call a word \emph{alternating} if for each of these $j$ the comparators $j-1$ and $j$ alternate in it: between two occurrences of one of them there is always an occurrence of the other.
+
+\begin{theorem}[Equality]\label{thm:equality}
+Let $n\ge3$, and let $w$ be a reduced word of $w_0$ in $S_n$. Then $\syn(w)=\binom{n+1}4$ if and only if $w$ is alternating. The alternating reduced words of $w_0$ form exactly $2^{n-2}$ commutation classes, and $\add(w)=\binom n4$ for each of them.
+\end{theorem}
+
+\begin{theorem}[Gap]\label{thm:gap}
+Let $n\ge4$. The second largest value of $\syn(w)$, over all reduced words $w$ of $w_0$ in $S_n$, is $\binom{n+1}4-(n-3)$.
+\end{theorem}
+
+Here are two well-known alternating words.
+\begin{itemize}
+\item The \emph{bubble word} is the concatenation of the passes $i=0,1,\dots,n-2$, where pass $i$ is the run of comparators $0,1,\dots,n-2-i$, in this order.
+\item The \emph{odd--even word} is the concatenation of the rounds $r=0,1,\dots,n-1$, where round $r$ is the run of all comparators $j$ with $j\equiv r\pmod2$, in increasing order.
+\end{itemize}
+Indeed, in the bubble word the comparator $j-1$ comes directly before $j$ in each pass that contains $j$, and only one more pass, the next one, contains $j-1$. In the odd--even word, $j-1$ and $j$ are in rounds of different parity. Both are reduced words of $w_0$, by Theorem~\ref{thm:bubble}(a) and Corollary~\ref{cor:oddeven}.
+
+For the bubble word, Theorem~\ref{thm:bubble} gives closed formulas for the numbers $D(\{e\})$ and for $\eps(ac,bd)$, for all lines $a<b<c<d$. (Lines and the letters $ac$ and $bd$ are defined in the next paragraph.) The value $\eps(ac,bd)$ is always positive, and this proves Theorem~\ref{thm:sharp}.
+
+\paragraph{Two local statements.} The entries $0,\dots,n-1$ of the sequence above are called \emph{lines}. Each letter exchanges two lines $u<v$, and each pair of lines $u<v$ is exchanged by exactly one letter (fact (R) below). We write $uv$ for this letter. So a pair of letters is a pair $\{P,Q\}$ of distinct $2$-subsets of the set of lines, and we say that the set $P\cup Q$ of lines \emph{contains} this pair. A set of three lines $a<b<c$ contains exactly the pairs $\{ab,ac\}$, $\{ac,bc\}$ and $\{ab,bc\}$, and a set of four lines $a<b<c<d$ contains exactly the pairs $\{ab,cd\}$, $\{ac,bd\}$ and $\{ad,bc\}$. Hence
+\[
+  \binom N2=3\binom n3+3\binom n4=3\binom{n+1}4 .
+\]
+
+\begin{theorem}\label{thm:triples}
+For all $a<b<c$ in $\{0,\dots,n-1\}$,
+\[
+  \eps(ab,ac)\le-(b-a)<0,\qquad \eps(ac,bc)\le-(c-b)<0,\qquad \eps(ab,bc)\ge1 .
+\]
+\end{theorem}
+
+\begin{theorem}\label{thm:quads}
+For all $a<b<c<d$ in $\{0,\dots,n-1\}$, we have $\eps(ab,cd)=0$, and at least one of $\eps(ac,bd)$ and $\eps(ad,bc)$ is at most $-(c-b)<0$. In particular, at most one of these three numbers is positive.
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} from Theorems~\ref{thm:triples} and~\ref{thm:quads}]
+By Theorem~\ref{thm:triples}, each $3$-set of lines contains exactly one synergistic pair. By Theorem~\ref{thm:quads}, each $4$-set of lines contains at most one. Let $q(w)$ be the number of $4$-sets that contain a synergistic pair. Then
+\begin{equation}\label{eq:count}
+  \syn(w)=\binom n3+q(w)\le\binom n3+\binom n4=\binom{n+1}4 .
+\end{equation}
+Since $\binom N2=3\binom{n+1}4$, this is the claim.
+\end{proof}
+
+So $\syn(w)=\binom{n+1}4$ if and only if every $4$-set of lines contains a synergistic pair. In this case each $4$-set contains exactly one pair with $\eps=0$, because by Theorem~\ref{thm:quads} it contains a pair with $\eps<0$ and $\eps(ab,cd)=0$. By Theorem~\ref{thm:triples} no pair in a $3$-set has $\eps=0$. Therefore
+\begin{equation}\label{eq:add}
+  \text{if }\syn(w)=\binom{n+1}4,\text{ then }\add(w)=\binom n4 .
+\end{equation}
+
+Sections~\ref{sec:heights} to~\ref{sec:interacting} give an exact description of the sets $F_S$ for sets $S$ of one or two letters. Sections~\ref{sec:triples} and~\ref{sec:quads} prove Theorems~\ref{thm:triples} and~\ref{thm:quads}, Section~\ref{sec:bubble} proves Theorem~\ref{thm:sharp}, and Sections~\ref{sec:equality} and~\ref{sec:gap} prove Theorems~\ref{thm:equality} and~\ref{thm:gap}.
+
+\paragraph{What is known.} The main tool, Lemma~\ref{lem:heights}, is a special case of a known formula for the Demazure product on the symmetric group. The remark after the lemma gives the references. Words from which each letter is deleted at random, independently of the others, are studied in~\cite{D} and in earlier work cited there. The question there is the limit shape of the Demazure product of the remaining letters, not the number of inputs that are no longer sorted. The alternating reduced words of $w_0$ are the \emph{reduced alternating sorting networks} of Pilaud and Santos~\cite[Section~4.1]{PS}; see also~\cite{PP}. They index these networks by the $2^{n-2}$ words of length $n-2$ in two letters, which say for each line except the first and the last whether it touches the top or the bottom wire. This is the function $s$ of Section~\ref{sec:equality}. Gutierres, Mamede and Santos~\cite[Section~3.2]{GMS} study the same words, also under the name of alternating words. They show that $o(xyz)$ depends only on $y$ for such a word, that the words $U(\pi)$ of Section~\ref{sec:equality} represent the commutation classes of alternating words, each class once, and that there are $2^{n-2}$ of these classes. So this part of Theorems~\ref{thm:equality} and~\ref{thm:classes} is known; the new part is that exactly these words attain the bound. That the function $o$ of Section~\ref{sec:quads} describes a reduced word up to commutation is well known too~\cite{FW,MS}. We include short proofs of these facts, so that the paper is self-contained.
+
+\section{Lines and heights}\label{sec:heights}
+
+\paragraph{Notation.} For integers $j,k$ we write $[j]=\{0,\dots,j-1\}$ and $[j,k)=\{j,\dots,k-1\}$, which is empty when $j\ge k$. For a condition $C$, $\iv C$ is $1$ if $C$ holds and $0$ otherwise.
+
+\paragraph{Lines.} Line $j$ starts on wire $j$, so $[j]$ is both a set of wires and a set of lines. \emph{Time $t$} means ``after the first $t$ letters'', so letter $t$ acts between time $t-1$ and time $t$. The input is on the wires at time $0$, and the output is the state of the wires at time $N$. In a network with deleted letters, time $t$ means that the letters $1,\dots,t$ have been processed, the deleted ones being skipped. We identify a letter with its position $t$. Line $u$ is \emph{above} line $v$ at a given time if it is on a wire with a smaller number. Let $A_m(t)$ be the set of the $m$ lines on wires $0,\dots,m-1$ at time $t$. So $A_m(0)=[m]$ and $A_m(N)=T_m:=[n-m,n)$. The lines and the sets $A_m(t)$ always refer to the full word $w$, also when we study the network with some letters deleted.
+
+For an arbitrary word of comparators we define the sequence, its lines and the times in the same way: letter $t$ exchanges the entries on wires $i_t$ and $i_t+1$, whichever of the two is smaller. We use this only to show that a given word is a reduced word of $w_0$. Otherwise $w$ is always a reduced word of $w_0$.
+
+\begin{itemize}
+\item[(R)] \emph{Each pair of lines $p<q$ is exchanged by exactly one letter, written $pq$. Line $p$ is above $q$ at all times before this letter and below $q$ at all times after it.}
+\end{itemize}
+Indeed, call the pair $p<q$ \emph{inverted} when $q$ is above $p$. No pair is inverted at time $0$, and every pair is inverted at time $N$. A letter exchanges two lines on adjacent wires, so it changes the relative order of these two lines only. This pair is not inverted before the letter and is inverted after it. So each pair is exchanged exactly once, at the moment when it becomes inverted. In particular $N=\binom n2$. We write $t_{pq}$ for the position of the letter $pq$.
+
+Let the letter $e=pq$, with $p<q$, act on wires $i$ and $i+1$. Let $U_e$ be the set of lines on wires $0,\dots,i-1$ when $e$ acts, and let
+\[
+  L_e=U_e\cup\{p\}=A_{i+1}(e-1),\qquad R_e=U_e\cup\{q\}=A_{i+1}(e)
+\]
+be the sets of lines above the gap between wires $i$ and $i+1$ just before and just after $e$ (Figure~\ref{fig:crossing}). So $q\notin L_e$ and $p\notin R_e$. A line $z\ne p,q$ is \emph{above the crossing} $e$ if $z\in U_e$, and \emph{below} it otherwise. Since $p$ and $q$ are on adjacent wires when $e$ acts, $z$ is above the crossing $pq$ if and only if it is above $p$ at that moment, and if and only if it is above $q$ at that moment.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.15cm,y=0.62cm,thick]
+  \draw (0,2.7)--(6,2.7); \draw (0,2.2)--(6,2.2);
+  \node[left] at (0,2.45) {$U_e$};
+  \draw (0,1) node[left]{$p$} --(2.2,1)--(3.8,0)--(6,0) node[right]{$p$};
+  \draw (0,0) node[left]{$q$} --(2.2,0)--(3.8,1)--(6,1) node[right]{$q$};
+  \draw (0,-1.2)--(6,-1.2);
+  \fill (3,0.5) circle (1.6pt); \node[above] at (3,0.68) {$e$};
+  \draw[gray,thin,<->] (1.1,0.5)--(1.1,3.05); \node[gray,fill=white,inner sep=1pt] at (1.1,1.62) {$L_e$};
+  \draw[gray,thin,<->] (4.9,0.5)--(4.9,3.05); \node[gray,fill=white,inner sep=1pt] at (4.9,1.62) {$R_e$};
+  \node[left,gray] at (-0.7,1) {\small wire $i$}; \node[left,gray] at (-0.7,0) {\small wire $i+1$};
+\end{tikzpicture}
+\caption{The letter $e=pq$. The set $L_e$ contains $p$ but not $q$, and $R_e$ contains $q$ but not $p$.}
+\label{fig:crossing}
+\end{figure}
+
+\paragraph{Heights.} We identify an input $x\in\{0,1\}^n$ with the set $x\subseteq[n]$ of wires that carry a $1$. A comparator preserves the number of ones. For a state $y\in\{0,1\}^n$ of the wires and $0\le m\le n$, the \emph{height} $c_m(y)$ is the number of ones on wires $0,\dots,m-1$. If $y$ has $k$ ones, then:
+\begin{itemize}
+\item[(H0)] $c_0=0$, $c_n=k$ and $0\le c_{m+1}-c_m\le1$.
+\item[(H1)] Comparator $i$ replaces $c_{i+1}$ by $\max(c_i,\,c_{i+2}-1)$ and leaves the other heights unchanged. Indeed the new value on wire $i$ is $\min(y_i,y_{i+1})=\max(0,y_i+y_{i+1}-1)$, and ${c_{i+2}=c_i+y_i+y_{i+1}}$.
+\item[(H2)] A comparator never increases a height, because $\min(y_i,y_{i+1})\le y_i$.
+\item[(H3)] The state $y$ is sorted if and only if $c_m=\max(0,m+k-n)$ for all $m$. Indeed $y$ is sorted if and only if its ones are on wires $n-k,\dots,n-1$. The heights of this state are $\abs{[m]\cap[n-k,n)}=\max(0,m+k-n)$, and the heights determine the state.
+\end{itemize}
+
+The next lemma is known in another form; see the remark after its proof.
+
+\begin{lemma}[Height formula]\label{lem:heights}
+Let $0\le s\le t\le N$. Let $y\in\{0,1\}^n$ be an arbitrary state of the wires at time $s$, which need not occur in the full network. Let $y^*$ be the state obtained from $y$ by applying the letters $s+1,\dots,t$ of $w$, none of them deleted. Then for $0\le m\le n$,
+\[
+  c_m(y^*)=\max_{0\le j\le n}\bigl(c_j(y)-\abs{A_j(s)\sm A_m(t)}\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+We use induction on $t$, with $s$ and $y$ fixed. Let $t=s$, so $y^*=y$. The sets $A_0(s)\subset A_1(s)\subset\cdots$ are nested and $\abs{A_j(s)}=j$, so $\abs{A_j(s)\sm A_m(s)}=\max(0,j-m)$. The term $j=m$ equals $c_m(y)$. By (H0), the term is $c_j(y)\le c_m(y)$ for $j<m$, and it is $c_j(y)-(j-m)\le c_m(y)$ for $j>m$. So the maximum is $c_m(y)$.
+
+For the step from $t$ to $t+1$, let letter $t+1$ act on wires $i$ and $i+1$ and exchange the lines $p<q$. Put $B=A_i(t)$. Before the letter, $p$ is on wire $i$ and $q$ on wire $i+1$, so
+\[
+  A_{i+1}(t)=B\cup\{p\},\quad A_{i+2}(t)=A_{i+2}(t+1)=B\cup\{p,q\},\quad A_{i+1}(t+1)=B\cup\{q\}.
+\]
+For $m\ne i+1$ neither $A_m$ nor $c_m$ changes, and the formula still holds. For $m=i+1$, (H1) and the induction hypothesis for $m=i$ and $m=i+2$ give the new height
+\[
+  \max_{0\le j\le n}\Bigl(c_j(y)-\min\bigl(\abs{A_j(s)\sm B},\;\abs{A_j(s)\sm(B\cup\{p,q\})}+1\bigr)\Bigr).
+\]
+Since $p,q\notin B$, we have $\abs{A_j(s)\sm(B\cup\{p,q\})}=\abs{A_j(s)\sm B}-\iv{p\in A_j(s)}-\iv{q\in A_j(s)}$. So the minimum is $\abs{A_j(s)\sm B}-1$ if $p$ and $q$ are both in $A_j(s)$, and $\abs{A_j(s)\sm B}$ otherwise. Lines $p$ and $q$ are exchanged by letter $t+1$, and $s\le t$, so by (R) line $p$ is above $q$ at time $s$. Hence $q\in A_j(s)$ implies $p\in A_j(s)$, and the minimum equals
+\[
+  \abs{A_j(s)\sm B}-\iv{q\in A_j(s)}=\abs{A_j(s)\sm(B\cup\{q\})}=\abs{A_j(s)\sm A_{i+1}(t+1)}.\qedhere
+\]
+\end{proof}
+
+\begin{remark}
+Lemma~\ref{lem:heights} is a special case of a known theorem. Let $\sigma_i$ be the transposition of $i$ and $i+1$ in the group of permutations of $\{1,\dots,n\}$, with the product $(\alpha\beta)(\ell)=\alpha(\beta(\ell))$. The \emph{Demazure product} $\star$ is the associative product on this group with $\alpha\star\sigma_i=\alpha\sigma_i$ if $\alpha(i)<\alpha(i+1)$, and $\alpha\star\sigma_i=\alpha$ otherwise. For $1\le a,b\le n+1$ let $s_\alpha(a,b)$ be the number of $\ell\ge b$ with $\alpha(\ell)<a$. Then
+\[
+  s_{\alpha\star\beta}(a,b)=\min_{1\le\ell\le n+1}\bigl(s_\alpha(a,\ell)+s_\beta(\ell,b)\bigr).
+\]
+This is due to Tiskin~\cite[Theorem~3.24]{T1}, \cite{T2}, in the language of unit-Monge matrices. An equivalent form was stated by Chan and Pflueger~\cite[Fact~2.4]{CP}, and the form above was proved by Pflueger~\cite[Corollary~8.6]{P}. Defant~\cite[Theorem~3.1]{D} states it in the language of permutons. Now let $k$ be the number of ones of $y$. Let $\alpha$ be a permutation with $\alpha(\ell)\le k$ exactly when $y$ has a $1$ on wire $\ell-1$, and let $\beta=\sigma_{i_{s+1}+1}\cdots\sigma_{i_t+1}$. This product is reduced, because $w$ is, so it is also the Demazure product of its factors. Comparator $i$ acts on the positions of the entries at most $k$ in the same way as $\alpha\mapsto\alpha\star\sigma_{i+1}$ does. So $\alpha\star\beta$ describes $y^*$ as $\alpha$ describes $y$, and we get $c_j(y)=k-s_\alpha(k+1,j+1)$ and $c_m(y^*)=k-s_{\alpha\star\beta}(k+1,m+1)$. The line on wire $\ell-1$ at time $t$ is on wire $\beta(\ell)-1$ at time $s$, so $\abs{A_j(s)\sm A_m(t)}=s_\beta(j+1,m+1)$. The formula for $a=k+1$, $b=m+1$ and $\ell=j+1$ is Lemma~\ref{lem:heights}.
+\end{remark}
+
+For $A,x\subseteq[n]$ let
+\[
+  \varphi_A(x)=\max_{0\le j\le n}\bigl(\abs{x\cap[j]}-\abs{[j]\sm A}\bigr).
+\]
+
+\begin{corollary}\label{cor:full}
+In the full network with input $x$, $\abs x=k$, the heights at time $t$ are $c_m=\varphi_{A_m(t)}(x)$ for $0\le m\le n$. At time $N$ they are $c_m=\max(0,m+k-n)=\abs{T_m\cap[k]}$. In particular the full network sorts every input.
+\end{corollary}
+
+\begin{proof}
+Take $s=0$ and $y=x$ in Lemma~\ref{lem:heights}. Then $c_j(x)=\abs{x\cap[j]}$ and $A_j(0)=[j]$, which gives $\varphi_{A_m(t)}(x)$. For $t=N$ we have $A_m(N)=T_m=[n-m,n)$, so $\abs{[j]\sm T_m}=\min(j,n-m)$. For $j\le n-m$ the term $\abs{x\cap[j]}-j$ is at most $0$, with equality at $j=0$. For $j\ge n-m$ the term $\abs{x\cap[j]}-(n-m)$ is at most $k-n+m$, with equality at $j=n$. So $c_m=\max(0,m+k-n)$, which is the number of elements of $T_m\cap[k]=[n-m,k)$. The last claim is (H3).
+\end{proof}
+
+\begin{remark}
+The reduced words of $w_0$ are exactly the primitive networks that sort every input with the least number of comparators. This is well known, and we do not use it. Here is the short proof. Let a primitive network sort every input. Then it also sorts the sequence $(n-1,\dots,1,0)$. Indeed, for each $c$ the map $v\mapsto\iv{v\ge c}$ is monotone, so it commutes with the comparators, and the network sorts the image of the sequence under this map. The sequence has $\binom n2$ inversions, and a comparator removes at most one of them. So the network has at least $\binom n2$ comparators. If it has exactly $\binom n2$, then each of them removes an inversion, that is, it exchanges its two entries. If we now replace each entry $v$ by $n-1-v$, we get the two properties that define a reduced word of $w_0$ in Section~1. The converse is Corollary~\ref{cor:full}.
+\end{remark}
+
+\begin{lemma}[Properties of $\varphi$]\label{lem:phi}
+Let $A,B,x\subseteq[n]$ and $k=\abs x$. For $0\le j\le n$ put
+\[
+  g_j(A,x)=\begin{cases}
+  \abs{[j]\sm x}+\abs{A\cap[j,k)}&\text{if }j\le k,\\
+  \abs{x\sm[j]}+\abs{[k,j)\sm A}&\text{if }j\ge k.
+  \end{cases}
+\]
+For $j=k$ the two lines agree, because $\abs{[k]\sm x}=\abs{x\sm[k]}$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\varphi_A(x)=\abs{A\cap[k]}-\min_{0\le j\le n}g_j(A,x)$. In particular $\varphi_A(x)\le\abs{A\cap[k]}$, and equality holds if and only if there is a $j\in\{0,\dots,n\}$ such that
+  \begin{itemize}
+  \item[\textup{(a1)}] $j\le k$, $[j]\subseteq x$ and $A\cap[j,k)=\emptyset$, or
+  \item[\textup{(a2)}] $j\ge k$, $x\subseteq[j]$ and $[k,j)\subseteq A$.
+  \end{itemize}
+\item $\varphi_A([k])=\abs{A\cap[k]}$ for every $0\le k\le n$.
+\item If $\varphi_A(x)=\abs{A\cap[k]}$, $B\cap[k]\subseteq A$ and $A\cap[k,n)\subseteq B$, then $\varphi_B(x)=\abs{B\cap[k]}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) We show that $\abs{x\cap[j]}-\abs{[j]\sm A}=\abs{A\cap[k]}-g_j(A,x)$ for every $j$. If $j\le k$, then $\abs{x\cap[j]}=j-\abs{[j]\sm x}$ and $\abs{[j]\sm A}=j-\abs{A\cap[j]}=j-\abs{A\cap[k]}+\abs{A\cap[j,k)}$. If $j\ge k$, then $\abs{x\cap[j]}=k-\abs{x\sm[j]}$ and $\abs{[j]\sm A}=\abs{[k]\sm A}+\abs{[k,j)\sm A}=k-\abs{A\cap[k]}+\abs{[k,j)\sm A}$. In both cases the difference is the claimed value. Taking the maximum over $j$ gives the formula. Since $g_j(A,x)\ge0$, we have $\varphi_A(x)\le\abs{A\cap[k]}$, with equality if and only if $g_j(A,x)=0$ for some $j$. This is (a1) for $j\le k$ and (a2) for $j\ge k$.
+
+(b) For $x=[k]$, the value $j=k$ satisfies (a1).
+
+(c) By (a), some $j$ satisfies (a1) or (a2) for $A$. The same $j$ works for $B$: in case (a1), $B\cap[j,k)\subseteq A\cap[j,k)=\emptyset$ because $B\cap[k]\subseteq A$; in case (a2), $[k,j)\subseteq A\cap[k,n)\subseteq B$. Now apply (a) to $B$.
+\end{proof}
+
+\section{The failing sets}
+
+We write $F_e$ and $F_{ef}$ for $F_{\{e\}}$ and $F_{\{e,f\}}$. When a letter is given by its lines, as in $e=pq$, we also write $F_{pq}$ for $F_e$; there only one letter is deleted.
+
+\begin{lemma}[Failing sets]\label{lem:failing}
+For an input $x$, write $k=\abs x$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Let $e$ be any letter of $w$, and let $p<q$ be the lines that it exchanges. Then
+\[
+  F_e=\{x:\varphi_{L_e}(x)>\abs{R_e\cap[k]}\}=\{x:p<k\le q\text{ and }\varphi_{L_e}(x)=\abs{L_e\cap[k]}\}.
+\]
+\item Let $e<f$ be two letters of $w$. Then $F_{ef}=F_e\cup F_f\cup G_{ef}$, where
+\[
+  G_{ef}=\{x:\varphi_{L_e}(x)>\abs{R_e\sm L_f}+\abs{R_f\cap[k]}\}.
+\]
+\item With $e<f$ as in \textup{(b)}, $\eps(e,f)=\abs{G_{ef}\sm(F_e\cup F_f)}-\abs{F_e\cap F_f}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We use two principles.
+
+\emph{Propagation principle.} Let $0\le s\le t\le N$. Take two arbitrary states at time $s$, with heights $a_j$ and $b_j$, such that for some index $r$ we have $b_j=a_j$ for all $j\ne r$ and $b_r\ge a_r$. Apply all the letters $s+1,\dots,t$ to both states, and let $a^*_m$ and $b^*_m$ be the resulting heights. Then for $0\le m\le n$,
+\begin{equation}\label{eq:prop}
+  b^*_m=\max\bigl(a^*_m,\;b_r-\abs{A_r(s)\sm A_m(t)}\bigr).
+\end{equation}
+Indeed $b^*_m=\max_j\bigl(b_j-\abs{A_j(s)\sm A_m(t)}\bigr)$ by Lemma~\ref{lem:heights}. Since $b_r=\max(a_r,b_r)$, this is the maximum of $\max_j\bigl(a_j-\abs{A_j(s)\sm A_m(t)}\bigr)=a^*_m$ and $b_r-\abs{A_r(s)\sm A_m(t)}$.
+
+\emph{Minimum principle.} For every $R\subseteq[n]$ and $0\le k\le n$,
+\begin{equation}\label{eq:min}
+  \min_{0\le m\le n}\bigl(\abs{R\sm T_m}+\abs{T_m\cap[k]}\bigr)=\abs{R\cap[k]}.
+\end{equation}
+Indeed $R\cap[k]\subseteq(R\sm T_m)\cup(T_m\cap[k])$ gives ``$\ge$'' for each $m$, and for $m=n-k$ we have $T_m=[k,n)$, so the sum is $\abs{R\cap[k]}$.
+
+Now fix the input $x$. Let $c_m(t)$ and $c'_m(t)$ be the heights at time $t$ in the full network and in the network without $e$.
+
+\emph{One deletion.} Let $e$ act on wires $i$ and $i+1$. Up to time $e-1$ the two networks agree. Without $e$, nothing happens between times $e-1$ and $e$, so $c'_j(e)=c_j(e-1)$ for all $j$. For $j\ne i+1$ this equals $c_j(e)$. For $j=i+1$ it is $c_{i+1}(e-1)=\varphi_{L_e}(x)$ by Corollary~\ref{cor:full}, because $A_{i+1}(e-1)=L_e$, and it is at least $c_{i+1}(e)$ by (H2). Since $A_{i+1}(e)=R_e$, \eqref{eq:prop} with $s=e$, $r=i+1$, $a_j=c_j(e)$ and $b_j=c'_j(e)$ gives, for $e\le t\le N$ and $0\le m\le n$,
+\begin{equation}\label{eq:one}
+  c'_m(t)=\max\bigl(c_m(t),\;\varphi_{L_e}(x)-\abs{R_e\sm A_m(t)}\bigr).
+\end{equation}
+
+(a) By Corollary~\ref{cor:full} the full network sorts $x$ and $c_m(N)=\abs{T_m\cap[k]}$. The output of the network without $e$ also has $k$ ones, so by (H3) we have $x\in F_e$ if and only if $c'_m(N)\ne c_m(N)$ for some $m$. By \eqref{eq:one} this means that $\varphi_{L_e}(x)>\abs{R_e\sm T_m}+\abs{T_m\cap[k]}$ for some $m$, and by \eqref{eq:min} that $\varphi_{L_e}(x)>\abs{R_e\cap[k]}$. For the second description, $R_e$ is $L_e$ with $p$ replaced by $q$, so
+\begin{equation}\label{eq:LR}
+  \abs{L_e\cap[k]}=\abs{R_e\cap[k]}+\iv{p<k}-\iv{q<k}=\abs{R_e\cap[k]}+\iv{p<k\le q}.
+\end{equation}
+Since $\varphi_{L_e}(x)\le\abs{L_e\cap[k]}$ by Lemma~\ref{lem:phi}(a), the condition $\varphi_{L_e}(x)>\abs{R_e\cap[k]}$ holds if and only if $p<k\le q$ and $\varphi_{L_e}(x)=\abs{L_e\cap[k]}$.
+
+(b) Let $f$ act on wires $i'$ and $i'+1$, and let $c''_m(t)$ be the heights at time $t$ in the network without $e$ and $f$. Up to time $f-1$, the networks without $e$ and without $\{e,f\}$ agree. Put $h=c'_{i'+1}(f-1)$. We have $e\le f-1$, $A_{i'+1}(f-1)=L_f$ and $c_{i'+1}(f-1)=\varphi_{L_f}(x)$, so \eqref{eq:one} with $t=f-1$ gives
+\begin{equation}\label{eq:h}
+  h=\max\bigl(\varphi_{L_f}(x),\;\varphi_{L_e}(x)-\abs{R_e\sm L_f}\bigr).
+\end{equation}
+At time $f$ we have $c''_j(f)=c'_j(f-1)$, which equals $c'_j(f)$ for $j\ne i'+1$. For $j=i'+1$ it is $h$, and $h\ge c'_{i'+1}(f)$ by (H2). After time $f$ both networks apply the same letters $f+1,\dots,N$. Since $A_{i'+1}(f)=R_f$, \eqref{eq:prop} with $s=f$, $r=i'+1$, $a_j=c'_j(f)$ and $b_j=c''_j(f)$ gives
+\[
+  c''_m(N)=\max\bigl(c'_m(N),\;h-\abs{R_f\sm T_m}\bigr)\quad\text{for }0\le m\le n.
+\]
+In particular $c''_m(N)\ge c'_m(N)\ge c_m(N)$. So $x\in F_{ef}$ if and only if $c''_m(N)>c_m(N)$ for some $m$. This happens if and only if $c'_m(N)>c_m(N)$ for some $m$, that is $x\in F_e$, or $h>\abs{R_f\sm T_m}+\abs{T_m\cap[k]}$ for some $m$, that is $h>\abs{R_f\cap[k]}$ by \eqref{eq:min}. By \eqref{eq:h}, the last condition holds if and only if $\varphi_{L_f}(x)>\abs{R_f\cap[k]}$, that is $x\in F_f$ by (a) for the letter $f$, or $\varphi_{L_e}(x)-\abs{R_e\sm L_f}>\abs{R_f\cap[k]}$, that is $x\in G_{ef}$.
+
+(c) By (b), $\abs{F_{ef}}=\abs{G_{ef}\sm(F_e\cup F_f)}+\abs{F_e\cup F_f}$, and $\abs{F_e\cup F_f}=\abs{F_e}+\abs{F_f}-\abs{F_e\cap F_f}$.
+\end{proof}
+
+Fix two letters $e<f$. Letter $e$ exchanges the lines $p<q$, and letter $f$ exchanges the lines $p'<q'$. The notation below refers to this ordered pair. For $0\le k\le n$ put $\chi_e(k)=\iv{p<k\le q}$, $\chi_f(k)=\iv{p'<k\le q'}$ and
+\[
+  \ob(k)=\abs{(L_f\cap[k])\sm R_e}+\abs{(R_e\cap[k,n))\sm L_f}\qquad\text{(the \emph{obstruction}).}
+\]
+For an input $x$ with $\abs x=k$ put $\delta(x)=\abs{L_e\cap[k]}-\varphi_{L_e}(x)$. By Lemma~\ref{lem:phi}(a), $\delta(x)$ is the minimum of the numbers $g_j(L_e,x)$. So $\delta(x)\ge0$, and
+\begin{equation}\label{eq:delta}
+\begin{aligned}
+  \delta(x)&\le\abs{[j]\sm x}+\abs{L_e\cap[j,k)}&&\text{for }0\le j\le k,\\
+  \delta(x)&\le\abs{x\sm[j]}+\abs{[k,j)\sm L_e}&&\text{for }k\le j\le n.
+\end{aligned}
+\end{equation}
+
+\begin{lemma}[Level criterion]\label{lem:level}
+Let $x$ be an input with $\abs x=k$. Then
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $x\in F_e$ if and only if $\chi_e(k)=1$ and $\delta(x)=0$;
+\item $x\in G_{ef}$ if and only if $\delta(x)+\ob(k)<\chi_e(k)+\chi_f(k)$;
+\item $x\in G_{ef}\sm(F_e\cup F_f)$ if and only if $\chi_f(k)=1$, $\ob(k)=0$, $\delta(x)=\chi_e(k)$ and $x\notin F_f$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part (a) is Lemma~\ref{lem:failing}(a). For (b), \eqref{eq:LR} for $e$ and for $f$ gives $\abs{L_e\cap[k]}=\abs{R_e\cap[k]}+\chi_e(k)$ and $\abs{L_f\cap[k]}=\abs{R_f\cap[k]}+\chi_f(k)$. So the condition $\varphi_{L_e}(x)>\abs{R_e\sm L_f}+\abs{R_f\cap[k]}$ that defines $G_{ef}$ reads
+\[
+  \delta(x)+\bigl(\abs{R_e\sm L_f}+\abs{L_f\cap[k]}-\abs{R_e\cap[k]}\bigr)<\chi_e(k)+\chi_f(k).
+\]
+The bracket equals $\ob(k)$, because
+\begin{align*}
+  \abs{R_e\sm L_f}&=\abs{(R_e\cap[k])\sm L_f}+\abs{(R_e\cap[k,n))\sm L_f},\\
+  \abs{L_f\cap[k]}-\abs{R_e\cap[k]}&=\abs{(L_f\cap[k])\sm R_e}-\abs{(R_e\cap[k])\sm L_f}.
+\end{align*}
+
+(c) By (a) and $\delta(x)\ge0$, we have $x\notin F_e$ if and only if $\delta(x)\ge\chi_e(k)$. Let $x\in G_{ef}\sm(F_e\cup F_f)$. Then $\delta(x)\ge\chi_e(k)$, and (b) gives $\ob(k)<\chi_e(k)-\delta(x)+\chi_f(k)\le\chi_f(k)$. So $\chi_f(k)=1$ and $\ob(k)=0$. Now (b) says $\delta(x)<\chi_e(k)+1$, so $\delta(x)=\chi_e(k)$. Conversely, let the four conditions hold. Then $\delta(x)+\ob(k)=\chi_e(k)<\chi_e(k)+\chi_f(k)$, so $x\in G_{ef}$ by (b). Also $x\notin F_e$, because $\delta(x)=\chi_e(k)$.
+\end{proof}
+
+\section{Interacting pairs}\label{sec:interacting}
+
+\begin{definition}
+Two letters $e<f$ are \emph{interacting} if $G_{ef}\not\subseteq F_e\cup F_f$, that is, if $F_{ef}\ne F_e\cup F_f$. We then also say that the pair $\{e,f\}$ is interacting.
+\end{definition}
+
+If $e$ and $f$ are not interacting, then $\eps(e,f)=-\abs{F_e\cap F_f}\le0$ by Lemma~\ref{lem:failing}(c). So a synergistic pair is interacting.
+
+\begin{lemma}\label{lem:interacting}
+If $e<f$ are interacting, then $p'\in R_e$, $q'\notin R_e$, $p\notin L_f$ and $q\in L_f$. In particular $p\ne p'$ and $q\ne q'$.
+\end{lemma}
+
+\begin{proof}
+Take $x\in G_{ef}\sm(F_e\cup F_f)$ and let $k=\abs x$. By Lemma~\ref{lem:level}(c), $\chi_f(k)=1$, $\ob(k)=0$ and $\delta(x)=\chi_e(k)$. By the definitions of $\chi_f$ and $\ob$, the first two equations say
+\begin{equation}\label{eq:incl}
+  p'<k\le q',\qquad L_f\cap[k]\subseteq R_e,\qquad R_e\cap[k,n)\subseteq L_f.
+\end{equation}
+
+\emph{Step 1: $p'\in R_e$ and $q'\notin R_e$.} We have $p'\in L_f$ and $p'<k$, so $p'\in R_e$ by \eqref{eq:incl}. We have $q'\notin L_f$ and $q'\ge k$, so $q'\notin R_e$ by \eqref{eq:incl}. Since $p\notin R_e$ and $q\in R_e$, it follows that $p\ne p'$ and $q\ne q'$.
+
+\emph{Step 2: $p\notin L_f$ and $q\in L_f$.} Recall that $p\notin R_e$ and $q\in R_e$. By \eqref{eq:incl}, if $p<k$ then $p\notin L_f$, and if $q\ge k$ then $q\in L_f$. If $p<k\le q$, we are done. Otherwise $\delta(x)=\chi_e(k)=0$, that is $\varphi_{L_e}(x)=\abs{L_e\cap[k]}$. There are two cases.
+
+\emph{Case $p<q<k$.} Then $p\notin L_f$. Suppose that $q\notin L_f$. By \eqref{eq:incl} and this assumption, $L_f\cap[k]\subseteq R_e\sm\{q\}=U_e\subseteq L_e$. Also $L_e\cap[k,n)=R_e\cap[k,n)\subseteq L_f$, because $L_e$ and $R_e$ differ only in $p$ and $q$, which are less than $k$. Since $\varphi_{L_e}(x)=\abs{L_e\cap[k]}$, Lemma~\ref{lem:phi}(c) with $A=L_e$ and $B=L_f$ gives $\varphi_{L_f}(x)=\abs{L_f\cap[k]}$. Together with $p'<k\le q'$ from \eqref{eq:incl} this says that $x\in F_f$ (Lemma~\ref{lem:failing}(a) for the letter $f$), a contradiction. So $q\in L_f$.
+
+\emph{Case $k\le p<q$.} Then $q\in L_f$. Suppose that $p\in L_f$. By \eqref{eq:incl} and this assumption, $L_e\cap[k,n)\subseteq(R_e\cap[k,n))\cup\{p\}\subseteq L_f$. Also $L_f\cap[k]\subseteq R_e\cap[k]=L_e\cap[k]$, because $p,q\ge k$. As before, Lemma~\ref{lem:phi}(c) gives $\varphi_{L_f}(x)=\abs{L_f\cap[k]}$, and with $p'<k\le q'$ this says that $x\in F_f$, a contradiction. So $p\notin L_f$.
+\end{proof}
+
+We will also use the following facts.
+\begin{itemize}
+\item[(T)] \emph{For lines $a<b<c$, either $t_{ab}<t_{ac}<t_{bc}$ and $b$ is above the crossing $ac$, or $t_{bc}<t_{ac}<t_{ab}$ and $b$ is below the crossing $ac$.} Indeed, when letter $ac$ acts, $a$ and $c$ are on adjacent wires, so $b$ is above both or below both. By (R), $b$ is above $a$ at that moment if and only if $t_{ab}<t_{ac}$, and $b$ is above $c$ at that moment if and only if $t_{ac}<t_{bc}$.
+\item[(K)] \emph{For every letter $pq$ with $p<q$ and every $k$ with $p<k\le q$, the input $[k]$ lies in $F_{pq}$.} This is Lemma~\ref{lem:phi}(b) with Lemma~\ref{lem:failing}(a).
+\end{itemize}
+
+\section{Three lines: proof of Theorem~\ref{thm:triples}}\label{sec:triples}
+
+\paragraph{The pairs $\{ab,ac\}$ and $\{ac,bc\}$.} Let $e$ be the earlier letter and $f$ the later one. For $\{ab,ac\}$ we have $p=p'=a$. If the pair were interacting, Lemma~\ref{lem:interacting} would give $p\ne p'$. For $\{ac,bc\}$ we have $q=q'=c$. If the pair were interacting, Lemma~\ref{lem:interacting} would give $q\ne q'$. So neither pair is interacting, and $\eps=-\abs{F_e\cap F_f}$ for both. By (K), $F_{ab}\cap F_{ac}$ contains $[k]$ for $a<k\le b$, and $F_{ac}\cap F_{bc}$ contains $[k]$ for $b<k\le c$. This gives the first two bounds.
+
+\paragraph{The pair $\{ab,bc\}$.} By Lemma~\ref{lem:failing}(a), inputs in $F_{ab}$ have at most $b$ ones and inputs in $F_{bc}$ have more than $b$ ones. So $F_{ab}\cap F_{bc}=\emptyset$, and Lemma~\ref{lem:failing}(c) gives $\eps(ab,bc)=\abs{G_{ef}\sm(F_e\cup F_f)}$, where $e$ is the earlier letter and $f$ the later one. We exhibit an element $x$ of this set, and we check the four conditions of Lemma~\ref{lem:level}(c) for $k=\abs x$. We use the following consequence of (R): \emph{a line $z\ne b$ that is below $b$ at some time and above $b$ at a later time satisfies $z>b$, and a line $z\neq b$ that is above $b$ at some time and below $b$ at a later time satisfies $z<b$.} Indeed $z$ and $b$ are exchanged in between, and the smaller one is above the other before this letter.
+
+\emph{Case 1: $t_{ab}<t_{bc}$.} Here $e=ab$ and $f=bc$. Take $x=[b]\cup\{n-1\}$ and $k=b+1$. Since $b<c\le n-1$, we have $n-1\notin[b]$, so $\abs x=k$.
+\begin{itemize}
+\item \emph{$\ob(k)=0$.} Just after letter $ab$, line $b$ is directly above line $a$, so $R_e$ consists of $b$ and the lines above $b$ at time $e$. Just before letter $bc$, line $b$ is directly above line $c$, so $L_f$ consists of $b$ and the lines above $b$ at time $f-1$. If $z\in L_f\sm R_e$, then $z\neq b$ is below $b$ at time $e$ and above $b$ at time $f-1$, so $z>b$, that is $z\ge k$. If $z\in R_e\sm L_f$, then $z\neq b$ is above $b$ at time $e$ and below $b$ at time $f-1$, so $z<b<k$. Hence both terms of $\ob(k)$ are $0$.
+\item \emph{$\chi_f(k)=1$ and $\delta(x)=\chi_e(k)=0$.} We have $\chi_f(k)=\iv{b<b+1\le c}=1$ and $\chi_e(k)=\iv{a<b+1\le b}=0$. Taking $j=b$ in \eqref{eq:delta} gives $\delta(x)=0$, because $[b]\subseteq x$ and $b\notin L_e$.
+\item \emph{$x\notin F_f$.} Otherwise $\varphi_{L_f}(x)=\abs{L_f\cap[k]}$ by Lemma~\ref{lem:failing}(a), so some $j$ satisfies (a1) or (a2) of Lemma~\ref{lem:phi} for $A=L_f$. In case (a1), $L_f\cap[j,b+1)=\emptyset$ and $b\in L_f$ force $j=b+1$, so $b\in x$. But $b\notin x$, since $b\ne n-1$. In case (a2), $n-1\in x\subseteq[j]$ forces $j=n$, so $c\in[b+1,n)\subseteq L_f$. But $c\notin L_f$.
+\end{itemize}
+
+\emph{Case 2: $t_{bc}<t_{ab}$.} Here $e=bc$ and $f=ab$. Take $x=\{1,\dots,b\}$ and $k=b$. Here $b\ge1$, because $a<b$.
+\begin{itemize}
+\item \emph{$\ob(k)=0$.} Just after letter $bc$, line $b$ is directly below line $c$, so $R_e$ is the set of lines above $b$ at time $e$. Just before letter $ab$, line $b$ is directly below line $a$, so $L_f$ is the set of lines above $b$ at time $f-1$. As in Case~1, $z\in L_f\sm R_e$ implies $z>b$, so $z\ge k$, and $z\in R_e\sm L_f$ implies $z<b=k$. Hence $\ob(k)=0$.
+\item \emph{$\chi_f(k)=1$ and $\delta(x)=\chi_e(k)=0$.} We have $\chi_f(k)=\iv{a<b\le b}=1$ and $\chi_e(k)=\iv{b<b\le c}=0$. Taking $j=b+1$ in \eqref{eq:delta} gives $\delta(x)=0$, because $x\subseteq[b+1]$ and $b\in L_e$.
+\item \emph{$x\notin F_f$.} Otherwise $\varphi_{L_f}(x)=\abs{L_f\cap[k]}$ by Lemma~\ref{lem:failing}(a), so some $j$ satisfies (a1) or (a2) of Lemma~\ref{lem:phi} for $A=L_f$. In case (a1), $0\notin x$ forces $j=0$, so $L_f\cap[0,b)=\emptyset$. But $a\in L_f$ and $a<b$. In case (a2), $b\in x\subseteq[j]$ forces $j\ge b+1$, so $b\in[b,j)\subseteq L_f$. But $b\notin L_f$, as $b$ is the larger line of $f=ab$.
+\end{itemize}
+
+In both cases $x\in G_{ef}\sm(F_e\cup F_f)$, so $\eps(ab,bc)\ge1$. This proves Theorem~\ref{thm:triples}.\hfill$\qed$
+
+\section{Four lines: proof of Theorem~\ref{thm:quads}}\label{sec:quads}
+
+For lines $x<y<z$ put $o(xyz)=1$ if $t_{xy}<t_{yz}$, and $o(xyz)=0$ if $t_{yz}<t_{xy}$. This value determines the order of the three letters, and it says for each of the three crossings whether the third line is above or below it:
+\begin{equation}\label{eq:table}
+\begin{array}{c|c|c|c|c}
+ o(xyz) & \text{order of the letters} & y\text{ and crossing }xz & x\text{ and crossing }yz & z\text{ and crossing }xy\\[2pt]\hline
+ \rule{0pt}{2.6ex}1 & t_{xy}<t_{xz}<t_{yz} & \text{above} & \text{below} & \text{below}\\
+ 0 & t_{yz}<t_{xz}<t_{xy} & \text{below} & \text{above} & \text{above}
+\end{array}
+\end{equation}
+The second and the third column are (T). By (R), $x$ is above $y$ when letter $yz$ acts if and only if $t_{yz}<t_{xy}$, and $z$ is above $y$ when letter $xy$ acts if and only if $t_{yz}<t_{xy}$. This gives the last two columns.
+
+\begin{lemma}\label{lem:orders}
+Let $a<b<c<d$ be lines.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item The pair $\{ab,cd\}$ is not interacting.
+\item If $\{ac,bd\}$ is interacting, then $o(abc)=o(abd)=o(acd)=o(bcd)$.
+\item If $\{ad,bc\}$ is interacting, then $o(abc)=o(abd)$ and $o(acd)=o(bcd)$, and these two values are different.
+\end{enumerate}
+In particular, if $\{a,b,c,d\}$ contains a synergistic pair, then $o(abc)=o(abd)$ and $o(acd)=o(bcd)$.
+\end{lemma}
+
+\begin{proof}
+Let $e<f$ be interacting letters, with lines $p<q$ and $p'<q'$, such that $\{p,q,p',q'\}=\{a,b,c,d\}$. Then
+\begin{equation}\label{eq:sides}
+\begin{aligned}
+  &p'\text{ is above and }q'\text{ is below the crossing }e,\\
+  &p\text{ is below and }q\text{ is above the crossing }f.
+\end{aligned}
+\end{equation}
+Indeed $R_e=U_e\cup\{q\}$, so by Lemma~\ref{lem:interacting}, $p'\in R_e$ and $p'\ne q$ give $p'\in U_e$, and $q'\notin R_e$ gives $q'\notin U_e$. Similarly $L_f=U_f\cup\{p'\}$, so $q\in L_f$ and $q\ne p'$ give $q\in U_f$, and $p\notin L_f$ gives $p\notin U_f$.
+
+Each of the four triples in $\{a,b,c,d\}$ consists of the two lines of one of the letters $e$ and $f$ and one line of the other letter. So \eqref{eq:sides} and \eqref{eq:table} give the value of $o$ for each triple:
+\[
+\begin{array}{cc|cccc}
+ e&f&o(abc)&o(abd)&o(acd)&o(bcd)\\[2pt]\hline
+ \rule{0pt}{2.6ex}ab&cd&0&1&1&0\\
+ cd&ab&1&0&0&1\\
+ ac&bd&1&1&1&1\\
+ bd&ac&0&0&0&0\\
+ ad&bc&1&1&0&0\\
+ bc&ad&0&0&1&1
+\end{array}
+\]
+For example, let $e=ac$ and $f=bd$. Then $b$ is above and $d$ is below the crossing $ac$, so $o(abc)=1$ and $o(acd)=1$. Also $a$ is below and $c$ is above the crossing $bd$, so $o(abd)=1$ and $o(bcd)=1$.
+
+The last four rows are (b) and (c). In the first row, $o(abc)=o(bcd)=0$ gives $t_{cd}<t_{bc}<t_{ab}$, but $e<f$ says $t_{ab}<t_{cd}$. In the second row, $o(abc)=o(bcd)=1$ gives $t_{ab}<t_{bc}<t_{cd}$, but $e<f$ says $t_{cd}<t_{ab}$. So the first two rows do not occur, which proves (a). The last claim follows, because a synergistic pair is interacting.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:quads}]
+By Lemma~\ref{lem:orders}(a), the pair $\{ab,cd\}$ is not interacting, so $\eps(ab,cd)=-\abs{F_{ab}\cap F_{cd}}$. By Lemma~\ref{lem:failing}(a), inputs in $F_{ab}$ have at most $b$ ones and inputs in $F_{cd}$ have more than $c>b$ ones. So $F_{ab}\cap F_{cd}=\emptyset$ and $\eps(ab,cd)=0$.
+
+The pairs $\{ac,bd\}$ and $\{ad,bc\}$ cannot both be interacting, because Lemma~\ref{lem:orders} gives $o(abc)=o(acd)$ in the first case and $o(abc)\ne o(acd)$ in the second. Let $\{e,f\}$ be one of them that is not interacting. Then $\eps(e,f)=-\abs{F_e\cap F_f}$. For $b<k\le c$, the input $[k]$ lies in all four of $F_{ac}$, $F_{bd}$, $F_{ad}$ and $F_{bc}$ by (K). So $\eps(e,f)\le-(c-b)<0$.
+\end{proof}
+
+This also completes the proof of Theorem~\ref{thm:main}.
+
+\section{The bubble word: proof of Theorem~\ref{thm:sharp}}\label{sec:bubble}
+
+\begin{theorem}\label{thm:bubble}
+Let $n\ge2$ and let $w$ be the bubble word of $S_n$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $w$ is a reduced word of $w_0$. The comparator $j$ of pass $i$ is the letter $im$, where $m=i+j+1$. For $0\le i<m\le n-1$, the letter $e=im$ has $L_e=[i,m)$ and $R_e=[i+1,m+1)$.
+\item For $0\le i<m\le n-1$,
+\[
+  F_{im}=\{x\subseteq[m]:\abs x>i\}\qquad\text{and}\qquad D(\{im\})=\sum_{r=i+1}^{m}\binom mr .
+\]
+\item For all lines $a<b<c<d$,
+\[
+  \eps(ac,bd)=(n-d)\sum_{r=b}^{c}\binom cr-\sum_{r=b+1}^{c}\binom cr\;\ge\;\binom cb\;\ge\;1 .
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) We show by induction on $i$ that the sequence at the start of pass $i$ is
+\[
+  (i,\,i+1,\,\dots,\,n-1,\;i-1,\,i-2,\,\dots,\,0).
+\]
+This is true for $i=0$. Let it be true for some $i\le n-2$. At the start of pass $i$, line $i$ is on wire $0$ and line $i+j+1$ is on wire $j+1$, for $0\le j\le n-2-i$. By induction on $j$, comparator $j$ finds line $i$ on wire $j$ and line $i+j+1$ on wire $j+1$, and it exchanges them. Indeed comparator $j-1$ has moved line $i$ to wire $j$, and comparators $0,\dots,j-1$ do not touch wire $j+1$. The upper line is the smaller one. The lines on wires $0,\dots,j-1$ at this moment are $i+1,\dots,i+j$, which were moved up by one wire by the earlier comparators of the pass. After the pass, line $i$ is on wire $n-1-i$, below $i+1,\dots,n-1$, and the wires below it have not changed. This is the claimed sequence for $i+1$.
+
+After pass $n-2$ the sequence is $(n-1,\dots,1,0)$. So $w$ is a reduced word of $w_0$. The letter $e=im$ is the comparator $j=m-i-1$ of pass $i$, with $U_e=\{i+1,\dots,m-1\}$. This gives $L_e=[i,m)$ and $R_e=[i+1,m+1)$.
+
+(b) Let $x$ be an input and $k=\abs x$. By Lemma~\ref{lem:failing}(a) and Lemma~\ref{lem:phi}(a), $x\in F_{im}$ if and only if $i<k\le m$ and some $j$ satisfies (a1) or (a2) for $A=[i,m)$. Let $i<k\le m$. Condition (a1) requires $[i,m)\cap[j,k)=\emptyset$. Since $k-1\in[i,m)$, this forces $j=k$, so $x=[k]\subseteq[m]$. Condition (a2) requires $x\subseteq[j]$ and $[k,j)\subseteq[i,m)$. Since $k>i$, the second inclusion says that $j=k$ or $j\le m$, so $j\le m$ in both cases and $x\subseteq[m]$. Conversely, if $x\subseteq[m]$, then $j=m$ satisfies (a2). So for $i<k\le m$ we have $x\in F_{im}$ if and only if $x\subseteq[m]$. An input $x\subseteq[m]$ with $\abs x>i$ satisfies $i<\abs x\le m$. This proves the formula for $F_{im}$, and counting by size gives $D(\{im\})$.
+
+(c) Let $e=ac$ and $f=bd$. Letter $ac$ is in pass $a$ and letter $bd$ is in pass $b>a$, so $e<f$. By (a) and (b),
+\begin{gather*}
+  L_e=[a,c),\qquad R_e=[a+1,c+1),\qquad L_f=[b,d),\\
+  F_e=\{x\subseteq[c]:\abs x>a\},\qquad F_f=\{x\subseteq[d]:\abs x>b\}.
+\end{gather*}
+Since $a<b$ and $c<d$, this gives $F_e\cap F_f=\{x\subseteq[c]:\abs x>b\}$, a set with $\sum_{r=b+1}^c\binom cr$ elements. Let $H=G_{ef}\sm(F_e\cup F_f)$. We show that
+\begin{equation}\label{eq:H}
+  H=\bigl\{x'\cup\{y\}:x'\subseteq[c],\ \abs{x'}\ge b,\ d\le y<n\bigr\}.
+\end{equation}
+Let $x$ be an input and $k=\abs x$. We use Lemma~\ref{lem:level}(c).
+
+\emph{The possible values of $k$.} Since $a+1\le b<c+1\le d$, we have $L_f\sm R_e=[c+1,d)$ and $R_e\sm L_f=[a+1,b)$. So $\ob(k)=\abs{[c+1,d)\cap[k]}+\abs{[a+1,b)\cap[k,n)}$. We have $\chi_f(k)=1$ if and only if $b<k\le d$. For $b<k\le c+1$ both terms of $\ob(k)$ are $0$. For $c+2\le k\le d$ the first term is not $0$, because it counts $c+1$. So $x\in H$ if and only if $b<k\le c+1$, $\delta(x)=\chi_e(k)$ and $x\notin F_f$. Here $\chi_e(k)=1$ for $b<k\le c$, and $\chi_e(c+1)=0$.
+
+\emph{The value of $\delta(x)$.} The term for $j$ in $\varphi_{L_e}(x)$ is $\abs{x\cap[j]}-\abs{[j]\sm[a,c)}$. For $j\le a$ it is $\abs{x\cap[j]}-j\le0$, with value $0$ for $j=0$. For $a\le j\le c$ it is $\abs{x\cap[j]}-a\le\abs{x\cap[c]}-a$, with equality for $j=c$. For $j\ge c$ it is $\abs{x\cap[j]}-a-(j-c)\le\abs{x\cap[c]}-a$. So $\varphi_{L_e}(x)=\max(0,\abs{x\cap[c]}-a)$. If $k>a$, then $\abs{L_e\cap[k]}=\min(k,c)-a$, and therefore
+\begin{equation}\label{eq:deltabubble}
+  \delta(x)=\min\bigl(\min(k,c)-a,\;\min(k,c)-\abs{x\cap[c]}\bigr)\qquad\text{for }k>a .
+\end{equation}
+
+\emph{Case $b<k\le c$.} By \eqref{eq:deltabubble}, $\delta(x)=\min(k-a,\abs{x\sm[c]})$, and $k-a\ge2$ because $a<b<k$. So $\delta(x)=1$ if and only if $\abs{x\sm[c]}=1$. Since $k>b$, $x\notin F_f$ says $x\not\subseteq[d]$. So $x\in H$ if and only if $x=x'\cup\{y\}$ with $x'\subseteq[c]$, $\abs{x'}=k-1$ and $y\ge d$.
+
+\emph{Case $k=c+1$.} By \eqref{eq:deltabubble}, $\delta(x)=\min(c-a,c-\abs{x\cap[c]})$, and $c>a$. So $\delta(x)=0$ if and only if $[c]\subseteq x$, that is $x=[c]\cup\{y\}$ with $y\ge c$. Such an $x$ is not in $F_f$ if and only if $y\ge d$.
+
+The two cases together give \eqref{eq:H}, with $\abs{x'}=k-1$ running from $b$ to $c$. So
+\[
+  \abs H=(n-d)\sum_{r=b}^c\binom cr ,
+\]
+and Lemma~\ref{lem:failing}(c) gives the formula for $\eps(ac,bd)$. Since $n-d\ge1$, this value is at least $\sum_{r=b}^c\binom cr-\sum_{r=b+1}^c\binom cr=\binom cb\ge1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharp}]
+Let $n\ge3$ and let $w$ be the bubble word of $S_n$. By Theorem~\ref{thm:bubble}(c), every $4$-set of lines contains a synergistic pair. So $\syn(w)=\binom{n+1}4=\frac13\binom N2$ by \eqref{eq:count}, and this number is positive.
+\end{proof}
+
+\section{The words that attain the bound}\label{sec:equality}
+
+In this section $n\ge3$, and $w$ is a reduced word of $w_0$ in $S_n$.
+
+\begin{definition}
+The word $w$ is a \emph{one-turn word} if, for every line $y$ with $0<y<n-1$, the value $o(xyz)$ is the same for all $x$ and $z$ with $x<y<z$. This value is then called $s(y)$.
+\end{definition}
+
+By (R), a line moves up when it is exchanged with a smaller line, and down when it is exchanged with a larger line. So in a one-turn word every line changes its direction at most once (Figure~\ref{fig:oneturn}). If $s(y)=1$, line $y$ first goes up past all smaller lines and then down past all larger lines. If $s(y)=0$, it first goes down past all larger lines and then up past all smaller lines.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.72cm,y=0.5cm,
+  ln/.style={black!45,line width=0.6pt,rounded corners=2pt},
+  hl/.style={black,line width=1.5pt,rounded corners=2pt}]
+  \draw[ln] (0,0)--(0.2,0)--(0.8,-1)--(1.2,-1)--(1.8,-2)--(2.2,-2)--(2.8,-3)--(3.2,-3)--(3.8,-4)--(7,-4);
+  \draw[ln] (0,-1)--(0.2,-1)--(0.8,0)--(2.2,0)--(2.8,-1)--(3.2,-1)--(3.8,-2)--(4.2,-2)--(4.8,-3)--(7,-3);
+  \draw[ln] (0,-3)--(2.2,-3)--(2.8,-2)--(3.2,-2)--(3.8,-1)--(4.2,-1)--(4.8,0)--(6.2,0)--(6.8,-1)--(7,-1);
+  \draw[ln] (0,-4)--(3.2,-4)--(3.8,-3)--(4.2,-3)--(4.8,-2)--(5.2,-2)--(5.8,-1)--(6.2,-1)--(6.8,0)--(7,0);
+  \draw[hl] (0,-2)--(1.2,-2)--(1.8,-1)--(2.2,-1)--(2.8,0)--(4.2,0)--(4.8,-1)--(5.2,-1)--(5.8,-2)--(7,-2);
+  \foreach \y in {0,...,4} {\node[left] at (0,-\y) {\small $\y$}; \node[right] at (7,\y-4) {\small $\y$};}
+  \begin{scope}[xshift=7.6cm]
+  \draw[ln] (0,0)--(0.2,0)--(0.8,-1)--(1.2,-1)--(1.8,-2)--(2.2,-2)--(2.8,-3)--(3.2,-3)--(3.8,-4)--(5,-4);
+  \draw[ln] (0,-1)--(0.2,-1)--(0.8,0)--(2.2,0)--(2.8,-1)--(3.2,-1)--(3.8,-2)--(4.2,-2)--(4.8,-3)--(5,-3);
+  \draw[ln] (0,-3)--(0.2,-3)--(0.8,-2)--(1.2,-2)--(1.8,-1)--(2.2,-1)--(2.8,0)--(4.2,0)--(4.8,-1)--(5,-1);
+  \draw[ln] (0,-4)--(1.2,-4)--(1.8,-3)--(2.2,-3)--(2.8,-2)--(3.2,-2)--(3.8,-1)--(4.2,-1)--(4.8,0)--(5,0);
+  \draw[hl] (0,-2)--(0.2,-2)--(0.8,-3)--(1.2,-3)--(1.8,-4)--(3.2,-4)--(3.8,-3)--(4.2,-3)--(4.8,-2)--(5,-2);
+  \foreach \y in {0,...,4} {\node[left] at (0,-\y) {\small $\y$}; \node[right] at (5,\y-4) {\small $\y$};}
+  \end{scope}
+\end{tikzpicture}
+\caption{The bubble word (left) and the odd--even word (right) for $n=5$, with line $2$ in bold. It turns on the top wire in the bubble word, so $s(2)=1$, and on the bottom wire in the odd--even word, so $s(2)=0$.}
+\label{fig:oneturn}
+\end{figure}
+
+A permutation $\pi$ of $\{1,\dots,n-1\}$ is \emph{unimodal} if it increases up to the entry $n-1$ and then decreases. The word $U(\pi)$ is the concatenation of one run of comparators for each entry of $\pi$, in the order of $\pi$. The run of an entry $z$ that comes before $n-1$, or of $z=n-1$, is $z-1,z-2,\dots,0$. The run of an entry $z$ that comes after $n-1$ is $n-2,n-3,\dots,n-1-z$.
+
+\begin{theorem}\label{thm:classes}
+Let $n\ge3$, and let $w$ be a reduced word of $w_0$ in $S_n$. The following are equivalent:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\syn(w)=\binom{n+1}4$;
+\item $w$ is a one-turn word;
+\item $w$ is alternating;
+\item $w$ is in the commutation class of $U(\pi)$ for a unimodal permutation $\pi$ of $\{1,\dots,n-1\}$.
+\end{enumerate}
+There are $2^{n-2}$ unimodal permutations of $\{1,\dots,n-1\}$, and the words $U(\pi)$ lie in different commutation classes.
+\end{theorem}
+
+With \eqref{eq:add}, this contains Theorem~\ref{thm:equality}. The equivalence of (iii) and (iv) and the number of classes are due to Gutierres, Mamede and Santos~\cite[Section~3.2]{GMS}. We prove (i)$\,\Rightarrow\,$(ii) here, and the other parts in the next three subsections.
+
+\begin{proof}[Proof of \textup{(i)}$\,\Rightarrow\,$\textup{(ii)}]
+Let $\syn(w)=\binom{n+1}4$. By \eqref{eq:count}, every $4$-set of lines contains a synergistic pair. Fix a line $y$ with $0<y<n-1$. If $x<y<z<z'$, then Lemma~\ref{lem:orders} for the $4$-set $\{x,y,z,z'\}$ gives $o(xyz)=o(xyz')$. If $x<x'<y<z$, then Lemma~\ref{lem:orders} for $\{x,x',y,z\}$ gives $o(xyz)=o(x'yz)$. So $o(xyz)$ does not change when $z$ changes, nor when $x$ changes. Hence it depends only on $y$.
+\end{proof}
+
+\subsection{One-turn words attain the bound}
+
+Here $w$ is a one-turn word with the function $s$.
+
+\begin{lemma}\label{lem:above}
+Let $p<q$ be lines. A line $z\ne p,q$ is above the crossing $pq$ if and only if $p<z<q$ and $s(z)=1$, or $z<p$ and $s(p)=0$, or $z>q$ and $s(q)=0$.
+\end{lemma}
+
+\begin{proof}
+This is \eqref{eq:table}. For $p<z<q$ use the triple $p<z<q$. For $z<p$ use the triple $z<p<q$: its smallest line $z$ is above the crossing $pq$ if and only if $o(zpq)=0$. For $z>q$ use the triple $p<q<z$: its largest line $z$ is above the crossing $pq$ if and only if $o(pqz)=0$.
+\end{proof}
+
+For $p<q$ let $I(p,q)=\{z:p<z<q,\ s(z)=1\}$. Let $V(p)=[0,p)$ if $p\ge1$ and $s(p)=0$, and $V(p)=\emptyset$ otherwise. Let $W(q)=[q+1,n)$ if $q\le n-2$ and $s(q)=0$, and $W(q)=\emptyset$ otherwise. Lemma~\ref{lem:above} says that $U_{pq}=V(p)\cup I(p,q)\cup W(q)$.
+
+\begin{proposition}\label{prop:oneturn}
+Let $a<b<c<d$ be lines. If $s(b)=s(c)$, then $\eps(ac,bd)\ge1$. If $s(b)\ne s(c)$, then $\eps(ad,bc)\ge1$.
+\end{proposition}
+
+\begin{proof}
+Note that $1\le b<c\le n-2$, so $s(b)$ and $s(c)$ are defined.
+
+\emph{The two letters.} Define two letters $e=pq$ and $f=p'q'$ with $\{p,p'\}=\{a,b\}$ and $\{q,q'\}=\{c,d\}$ as follows:
+\begin{itemize}
+\item $p=a$ and $p'=b$ if $s(b)=1$, but $p=b$ and $p'=a$ if $s(b)=0$;
+\item $q=c$ and $q'=d$ if $s(c)=1$, but $q=d$ and $q'=c$ if $s(c)=0$.
+\end{itemize}
+So $\{e,f\}=\{ac,bd\}$ if $s(b)=s(c)$, and $\{e,f\}=\{ad,bc\}$ if $s(b)\ne s(c)$. We have to show that $\eps(e,f)\ge1$.
+
+The letter $e$ comes first. Indeed, by \eqref{eq:table} for the lines $a<b<q$, we have $t_{aq}<t_{bq}$ if $s(b)=1$, and $t_{bq}<t_{aq}$ if $s(b)=0$. So $t_{pq}<t_{p'q}$ in both cases. By \eqref{eq:table} for the lines $p'<c<d$, we have $t_{p'c}<t_{p'd}$ if $s(c)=1$, and $t_{p'd}<t_{p'c}$ if $s(c)=0$. So $t_{p'q}<t_{p'q'}$ in both cases. Hence $e<f$, and we can use Lemma~\ref{lem:level} for this pair.
+
+\emph{Four facts.} Let $M=\{b,b+1,\dots,c\}$, $I=I(b,c)$ and $J=\{z:b<z<c,\ s(z)=0\}$.
+\begin{itemize}
+\item[(F1)] $L_e\cap M=\{b\}\cup I$.
+\item[(F2)] $L_f\cap M=R_e\cap M$. This set consists of the elements of $I$, of $b$ if $s(b)=1$, and of $c$ if $s(c)=1$.
+\item[(F3)] $\ob(k)=0$ for $b\le k\le c+1$.
+\item[(F4)] $\chi_e(k)=\chi_f(k)=1$ if and only if $b<k\le c$. If $s(b)=0$, then $\chi_e(b)=0$ and $\chi_f(b)=1$. If $s(c)=1$, then $\chi_e(c+1)=0$ and $\chi_f(c+1)=1$.
+\end{itemize}
+By Lemma~\ref{lem:above},
+\begin{align*}
+  L_e&=\{p\}\cup V(p)\cup I(p,q)\cup W(q),\\
+  R_e&=\{q\}\cup V(p)\cup I(p,q)\cup W(q),\\
+  L_f&=\{p'\}\cup V(p')\cup I(p',q')\cup W(q').
+\end{align*}
+
+For (F1) and (F2), note that $V(p)$ and $V(p')$ contain only lines smaller than $b$, and $W(q)$ and $W(q')$ only lines larger than $c$. So among the lines strictly between $b$ and $c$, each of the three sets contains exactly those of $I$. It remains to look at $b$ and $c$.
+\begin{itemize}
+\item If $s(b)=1$, then $p=a$ and $p'=b$. So $b\in I(a,q)$, which is contained in $L_e$ and in $R_e$, and $b=p'\in L_f$. If $s(b)=0$, then $p=b$ and $p'=a$. So $b\in L_e$ and $b\notin R_e$, and $b\notin L_f$ because $b\notin I(a,q')$.
+\item If $s(c)=1$, then $q=c$ and $q'=d$. So $c\notin L_e$ and $c\in R_e$, and $c\in I(p',d)\subseteq L_f$. If $s(c)=0$, then $q=d$ and $q'=c$. So $c\notin I(p,d)$, hence $c\notin L_e$ and $c\notin R_e$, and $c=q'\notin L_f$.
+\end{itemize}
+
+For (F3), let $b\le k\le c+1$. We have to show that $L_f\cap[k]\subseteq R_e$ and $R_e\cap[k,n)\subseteq L_f$. By (F2) we only have to look at the elements of $L_f$ that are smaller than $b$, and at the elements of $R_e$ that are larger than $c$. If $s(b)=1$, then $p'=b$ and $V(b)=\emptyset$, so $L_f$ has no element smaller than $b$. If $s(b)=0$, then $p=b$, and $R_e$ contains $V(b)=[0,b)$. If $s(c)=1$, then $q=c$ and $W(c)=\emptyset$, so $R_e$ has no element larger than $c$. If $s(c)=0$, then $q'=c$, and $L_f$ contains $W(c)=[c+1,n)$.
+
+For (F4), recall that $\chi_e(k)=\iv{p<k\le q}$ and $\chi_f(k)=\iv{p'<k\le q'}$. Since $\{p,p'\}=\{a,b\}$ and $\{q,q'\}=\{c,d\}$, both are $1$ if and only if $b<k\le c$. If $s(b)=0$, then $p=b$ and $p'=a<b\le q'$. If $s(c)=1$, then $q=c$ and $p'<c+1\le d=q'$.
+
+\emph{Two tools.} Let $x$ be an input with $\abs x=k$, and let $g$ be one of the letters $e$ and $f$, with $\chi_g(k)=1$. By Lemma~\ref{lem:failing}(a) and Lemma~\ref{lem:phi}(a), $x\in F_g$ if and only if some $j$ satisfies (a1) or (a2) for $A=L_g$.
+\begin{itemize}
+\item[(N1)] If $0\notin x$, then \textup{(a1)} fails for $L_g$. If $n-1\in x$, then \textup{(a2)} fails for $L_g$.
+\item[(N2)] If $k-1\in L_g$, then \textup{(a1)} can hold for $L_g$ only if $x=[k]$. If $k\notin L_g$, then \textup{(a2)} can hold for $L_g$ only if $x=[k]$.
+\end{itemize}
+For (N1), let $p_g<q_g$ be the lines of $g$. If $0\notin x$, then $[j]\subseteq x$ forces $j=0$, and (a1) would give $L_g\cap[0,k)=\emptyset$. But $p_g\in L_g$ and $p_g<k$. If $n-1\in x$, then $x\subseteq[j]$ forces $j=n$, and (a2) would give $[k,n)\subseteq L_g$. But $q_g\notin L_g$ and $k\le q_g$. For (N2), in both cases $j=k$ is forced, which gives $[k]\subseteq x$ or $x\subseteq[k]$, and $\abs x=k$.
+
+\emph{The sets $X_k$ and $Y_m$.} For $k\in I$ let $v(k)$ be the smallest element of $J\cup\{c\}$ that is larger than $k$, and let $X_k$ be the set of all $x\subseteq[v(k)]$ with $\abs x=k$. For $m\in J$ let $u(m)-1$ be the largest element of $I\cup\{b\}$ that is smaller than $m$, and let $Y_m$ be the set of all $x\supseteq[u(m)]$ with $\abs x=m+1$. By (F1),
+\begin{itemize}
+\item $[k,v(k))\subseteq I\subseteq L_e$ and $v(k)\notin L_e$ for $k\in I$;
+\item $u(m)-1\in L_e$, and $L_e$ contains none of the lines $u(m),\dots,m$, for $m\in J$.
+\end{itemize}
+Put $\Sigma=\sum_{k\in I}\abs{X_k}+\sum_{m\in J}\abs{Y_m}$.
+
+\emph{Claim 1: $\abs{F_e\cap F_f}\le\Sigma+1$.} Let $x\in F_e\cap F_f$ and $k=\abs x$. Then $b<k\le c$ by (F4). Since $x\in F_e$, some $j$ satisfies (a1) or (a2) for $A=L_e$.
+\begin{itemize}
+\item Let (a1) hold. If $k-1\in L_e$, then $x=[k]$ by (N2). If $k-1\notin L_e$, then $k-1\in J$ by (F1). Put $m=k-1$. Since $u(m)-1$ lies in $L_e$ and is smaller than $k$, $L_e\cap[j,k)=\emptyset$ gives $j\ge u(m)$. So $[u(m)]\subseteq x$, that is $x\in Y_{k-1}$.
+\item Let (a2) hold. If $k\notin L_e$, then $x=[k]$ by (N2). If $k\in L_e$, then $k\in I$ by (F1). Since $v(k)\notin L_e$, $[k,j)\subseteq L_e$ gives $j\le v(k)$. So $x\in X_k$.
+\end{itemize}
+So the elements of $F_e\cap F_f$ of size $k$ lie in the union of $\{[k]\}$, of $X_k$ if $k\in I$, and of $Y_{k-1}$ if $k-1\in J$. The sets $X_k$ and $Y_{k-1}$ contain $[k]$. So there are at most $1+(\abs{X_k}-1)+(\abs{Y_{k-1}}-1)$ such elements, where a bracket is left out if the set is not defined. We sum over the $c-b$ values of $k$. Each element of $I$ and each element of $J$ occurs once, and $\abs I+\abs J=c-b-1$. This gives the claim.
+
+\emph{Claim 2: the set $H=G_{ef}\sm(F_e\cup F_f)$ has at least $\Sigma+2$ elements.} By Lemma~\ref{lem:level}(c) with (F3) and (F4), and by Lemma~\ref{lem:level}(a), we have for an input $x$:
+\begin{itemize}
+\item if $b<\abs x\le c$, then $x\in H$ if and only if $\delta(x)\le1$ and $x\notin F_e\cup F_f$;
+\item if $\abs x=b$ and $s(b)=0$, or if $\abs x=c+1$ and $s(c)=1$, then $x\in H$ if and only if $\delta(x)=0$ and $x\notin F_f$.
+\end{itemize}
+We construct four kinds of elements of $H$. We use \eqref{eq:delta}, (N1) and (N2) with the size of the constructed input in the role of $k$. In each case we bound $\delta(x)$ with \eqref{eq:delta} for the given $j$. Then we use (N1) and (N2) to show that $x\notin F_g$, for both letters $g$ if $b<\abs x\le c$, and for $g=f$ if $\abs x=b$ or $\abs x=c+1$.
+
+\begin{enumerate}[label=(\Alph*)]
+\item \emph{For $k\in I$ and $x\in X_k$, the input $x^+=x\cup\{n-1\}$ is in $H$.} We have $v(k)\le c\le n-2$, so $n-1\notin x$ and $\abs{x^+}=k+1$, with $b<k+1\le c$. Taking $j=v(k)\ge k+1$ gives $\delta(x^+)\le1+0$. As $n-1\in x^+$, (a2) fails. As $k\in I\subseteq L_g$, (a1) can hold only for $x^+=[k+1]$, but $n-1\notin[k+1]$.
+\item \emph{For $m\in J$ and $x\in Y_m$, the input $x^-=x\sm\{0\}$ is in $H$.} We have $u(m)\ge b+1\ge1$, so $0\in x$ and $\abs{x^-}=m$, with $b<m\le c$. Taking $j=u(m)\le m$ gives $\delta(x^-)\le1+0$. As $0\notin x^-$, (a1) fails. As $m\in J$, (F1) and (F2) give $m\notin L_g$, so (a2) can hold only for $x^-=[m]$, but $0\in[m]$.
+\item \emph{For $m\in J$ with $m-1\in I$, and $0\le i<m\le y<n$, the input $x=([m]\sm\{i\})\cup\{y\}$ is in $H$.} We have $\abs x=m$, with $b<m\le c$. Taking $j=m$ gives $\delta(x)\le1+0$. As $m-1\in I\subseteq L_g$ and $m\notin L_g$, both (a1) and (a2) can hold only for $x=[m]$, but $x\ne[m]$.
+\item \emph{The following inputs $z_b$ and $z_c$ are in $H$:}
+\begin{align*}
+  z_b&=[b]\cup\{n-1\}\text{ if }s(b)=1,& z_b&=\{1,\dots,b\}\text{ if }s(b)=0,\\
+  z_c&=[c]\cup\{n-1\}\text{ if }s(c)=1,& z_c&=\{1,\dots,c\}\text{ if }s(c)=0.
+\end{align*}
+  \begin{itemize}
+  \item $z_b$ for $s(b)=1$. The size is $b+1\le c$. Taking $j=b$ gives $\delta\le0+1$. As $n-1\in z_b$, (a2) fails. By (F1) and (F2), $b\in L_g$, so (a1) can hold only for $z_b=[b+1]$, but $b\notin z_b$ because $b\ne n-1$.
+  \item $z_b$ for $s(b)=0$. The size is $b$. Taking $j=b+1$ gives $\delta=0$, because $b\in L_e$. As $0\notin z_b$, (a1) fails for $L_f$. By (F2), $b\notin L_f$, so (a2) can hold for $L_f$ only if $z_b=[b]$, but $b\in z_b$.
+  \item $z_c$ for $s(c)=1$. The size is $c+1$. Taking $j=c$ gives $\delta=0$, because $c\notin L_e$. As $n-1\in z_c$, (a2) fails for $L_f$. By (F2), $c\in L_f$, so (a1) can hold for $L_f$ only if $z_c=[c+1]$, but $c\notin z_c$ because $c\ne n-1$.
+  \item $z_c$ for $s(c)=0$. The size is $c$. Taking $j=c+1$ gives $\delta\le0+1$. As $0\notin z_c$, (a1) fails. By (F1) and (F2), $c\notin L_g$, so (a2) can hold only for $z_c=[c]$, but $c\in z_c$.
+  \end{itemize}
+\end{enumerate}
+
+We count these elements. For a size $m$, let $H_m$ be the set of all inputs of size $m$ constructed in (A), (B) and (C). We show that $\abs{H_m}\ge\abs{X_{m-1}}+\abs{Y_m}$, where a term is $0$ if the set is not defined. The maps $x\mapsto x^+$ on $X_{m-1}$ and $x\mapsto x^-$ on $Y_m$ are injective, so this is clear if at most one of the two sets is defined. If both are defined, then $m-1\in I$ and $m\in J$. So $v(m-1)=m$, and $X_{m-1}$ consists of the $m$ subsets of $[m]$ with $m-1$ elements. Also $u(m)=m$, and $Y_m$ consists of the $n-m$ sets $[m]\cup\{y\}$ with $m\le y<n$. By (C), $H_m$ has at least $m(n-m)$ elements. Here $m\ge b+2\ge3$ and $m\le c-1\le n-3$, so $m(n-m)-m-(n-m)=(m-1)(n-m-1)-1\ge0$, as needed. Sets $H_m$ with different $m$ are disjoint, because their elements have different sizes. So the inputs in (A), (B) and (C) form a set with at least $\Sigma$ elements.
+
+Finally, $z_b$ and $z_c$ are different from each other and from all inputs in (A), (B) and (C):
+\begin{itemize}
+\item The inputs in (A) and in (C) have size at least $b+2$. The inputs in (B) have size at least $b+1$ and do not contain $0$. Now $z_b$ has size $b$, or it has size $b+1$ and contains $0$.
+\item The inputs in (B) and in (C) have size at most $c-1$. The inputs in (A) have size at most $c$ and contain $n-1$. Now $z_c$ has size $c+1$, or it has size $c$ and does not contain $n-1$.
+\item If $z_b$ and $z_c$ have the same size, then $c=b+1$, $s(b)=1$ and $s(c)=0$. Then $0\in z_b$ and $0\notin z_c$.
+\end{itemize}
+This proves Claim 2.
+
+By Lemma~\ref{lem:failing}(c) and the two claims, $\eps(e,f)=\abs H-\abs{F_e\cap F_f}\ge1$.
+\end{proof}
+
+\begin{proof}[Proof of \textup{(ii)}$\,\Rightarrow\,$\textup{(i)}]
+By Proposition~\ref{prop:oneturn}, every $4$-set of lines contains a synergistic pair. So $\syn(w)=\binom{n+1}4$ by \eqref{eq:count}.
+\end{proof}
+
+\subsection{Commutation classes}
+
+Swap two neighbouring letters that stand for comparators $i$ and $j$ with $\abs{i-j}\ge2$, and let each of them keep its comparator. Then every letter still exchanges the same two lines. The two swapped letters act on different wires at consecutive times, so they exchange disjoint pairs of lines. So the order of two letters that share a line is the same for all words of a commutation class. In particular, the function $o$ is constant on commutation classes.
+
+\begin{lemma}\label{lem:sameclass}
+Let $w$ and $w'$ be reduced words of $w_0$ with the same function $o$. Then $w$ and $w'$ are in the same commutation class.
+\end{lemma}
+
+\begin{proof}
+Two letters that share a line belong to a triple $x<y<z$ of lines. By \eqref{eq:table}, $o(xyz)$ determines the order of the three letters $xy$, $xz$ and $yz$. So any two letters that share a line come in the same order in $w$ and in $w'$.
+
+Let $P_1,\dots,P_N$ be the pairs of lines exchanged by the letters of $w$, in this order. We change $w'$ by commutations until it agrees with $w$. Suppose that the first $r$ letters of $w'$ already exchange $P_1,\dots,P_r$, in this order (at the beginning, $r=0$). Then the two sequences of lines agree at time $r$, and the first $r$ comparators of $w$ and $w'$ are the same. Let $P_{r+1}=\{p,q\}$. In $w$, letter $r+1$ exchanges $p$ and $q$, so these two lines are on adjacent wires $i$ and $i+1$ at time $r$. Let $T\ge r+1$ be the position of the letter $pq$ in $w'$. A letter of $w'$ at a position between $r+1$ and $T-1$ comes before $pq$ in $w'$. If it shared a line with $pq$, it would also come before $pq$ in $w$, so it would exchange one of $P_1,\dots,P_r$. This is impossible, since these are exchanged by the first $r$ letters of $w'$. So the letters $r+1,\dots,T-1$ of $w'$ move neither $p$ nor $q$. Hence $p$ and $q$ stay on the wires $i$ and $i+1$, and these letters do not act on these two wires. So each of them is a comparator $j$ with $\abs{i-j}\ge2$, and the letter $pq$, which is the comparator $i$, can be moved to position $r+1$ by swaps with them. This does not change the order of any two letters that share a line. After $N$ steps, $w'=w$.
+\end{proof}
+
+\begin{lemma}\label{lem:Upi}
+Let $\pi$ be a unimodal permutation of $\{1,\dots,n-1\}$. Then $U(\pi)$ is a reduced word of $w_0$. In the run of an entry $z$, line $z$ is exchanged with each of the lines $0,\dots,z-1$. Moreover $U(\pi)$ is a one-turn word, and for $0<y<n-1$ we have $s(y)=1$ if and only if $y$ comes before $n-1$ in $\pi$.
+\end{lemma}
+
+\begin{proof}
+We show by induction on the runs that in the run of $z$, line $z$ is exchanged once with each of the lines $0,\dots,z-1$, and that the smaller line is above $z$ before the exchange. Suppose that this is true for all earlier runs. So the exchanges before the run of $z$ are those of the lines $z'$ with all lines smaller than $z'$, for the entries $z'$ that come before $z$ in $\pi$. In particular line $z$ has not been exchanged with a smaller line yet, so it is below all smaller lines.
+\begin{itemize}
+\item Let $z$ come before $n-1$ in $\pi$, or let $z=n-1$. Then all entries before $z$ are smaller than $z$. So the lines larger than $z$ have not been moved, and they are on the wires $z+1,\dots,n-1$. The lines $0,\dots,z$ are on the wires $0,\dots,z$, and line $z$ is on wire $z$, because it is below the others. The run $z-1,\dots,0$ moves line $z$ up to wire $0$ and exchanges it with each of the lines $0,\dots,z-1$.
+\item Let $z$ come after $n-1$ in $\pi$. Then all entries larger than $z$ come before $z$. So every line larger than $z$ has been exchanged with all smaller lines, and it is above all of them. So the lines $0,\dots,z$ are on the wires $n-1-z,\dots,n-1$, and line $z$ is on wire $n-1$, because it is below the others. The run $n-2,\dots,n-1-z$ moves line $z$ up to wire $n-1-z$ and exchanges it with each of the lines $0,\dots,z-1$.
+\end{itemize}
+So every pair of lines is exchanged exactly once, with the smaller line above before the exchange. At the end each line is above all smaller lines, so the sequence is $(n-1,\dots,1,0)$, and $U(\pi)$ is a reduced word of $w_0$.
+
+For $x<y<z$, letter $xy$ is in the run of $y$ and letter $yz$ is in the run of $z$. So $o(xyz)=1$ if and only if $y$ comes before $z$ in $\pi$. Let $0<y<n-1$. If $y$ comes before $n-1$, then all entries before $y$ are smaller than $y$, so every $z>y$ comes after $y$, and $o(xyz)=1$ for all $x<y<z$. If $y$ comes after $n-1$, then every $z>y$ comes before $y$, and $o(xyz)=0$ for all $x<y<z$.
+\end{proof}
+
+\begin{proof}[Proof of \textup{(ii)}$\,\Leftrightarrow\,$\textup{(iv)}, and of the last sentence of Theorem~\ref{thm:classes}]
+A unimodal permutation $\pi$ is determined by the set of entries that come before $n-1$: these entries in increasing order are followed by $n-1$ and then by the other entries in decreasing order. Every subset of $\{1,\dots,n-2\}$ occurs. So there are $2^{n-2}$ unimodal permutations, and by Lemma~\ref{lem:Upi} the map from $\pi$ to the function $s$ of $U(\pi)$ is a bijection onto the set of all functions $s:\{1,\dots,n-2\}\to\{0,1\}$.
+
+If $w$ is in the class of $U(\pi)$, then it is a one-turn word, because $U(\pi)$ is one and $o$ is constant on commutation classes. Conversely, let $w$ be a one-turn word with the function $s$, and let $\pi$ be the unimodal permutation for which $U(\pi)$ has the same function $s$. For a one-turn word, $o(xyz)=s(y)$. So $w$ and $U(\pi)$ have the same function $o$, and they are in the same class by Lemma~\ref{lem:sameclass}. If $\pi\ne\pi'$, then $U(\pi)$ and $U(\pi')$ have different functions $s$, hence different functions $o$, so they are not in the same class.
+\end{proof}
+
+\subsection{Alternating words}
+
+\begin{lemma}\label{lem:alternating}
+The word $w$ is a one-turn word if and only if it is alternating. In that case, for $0<y<n-1$ we have $s(y)=1$ if and only if the first letter of $w$ that acts on wire $y$ is the comparator $y-1$.
+\end{lemma}
+
+\begin{proof}
+A line on wire $j$, with $1\le j\le n-2$, moves when the next comparator $j-1$ or $j$ acts. The comparator $j-1$ moves it up, and the comparator $j$ moves it down. A line that has just moved down to wire $j$ was moved by the comparator $j-1$, and a line that has just moved up to wire $j$ was moved by the comparator $j$. By (R), a line $y$ with $0<y<n-1$ makes $y$ moves up and $n-1-y$ moves down. Both numbers are at least $1$.
+
+\emph{Let $w$ be alternating.} If a line moves down to wire $j$ with $1\le j\le n-2$, then the next letter that acts on wire $j$, if there is one, is the comparator $j$. So the next move of the line, if there is one, is down again. In the same way, a line that moves up to wire $j$ continues up. So a line can change its direction only on wire $0$ or on wire $n-1$. Let $0<y<n-1$. If the first move of line $y$ is up, then its first change of direction takes place on wire $0$. At this time it has made $y$ moves up, which are all its moves up. If its first move is down, then its first change of direction takes place on wire $n-1$. At this time it has made $n-1-y$ moves down, which are all its moves down. So either all its moves up come before all its moves down, or the other way round. By (R), this says that $o(xyz)$ has the same value for all $x<y<z$.
+
+\emph{Let $w$ not be alternating.} Then there are a wire $j$ with $1\le j\le n-2$ and two occurrences of one of the comparators $j-1$ and $j$ in $w$ with no occurrence of the other between them. We choose two consecutive occurrences, so that no letter between them acts on wire $j$. If both are the comparator $j-1$, the first one moves a line $y$ down to wire $j$, and the second one moves the same line up. If both are the comparator $j$, a line $y$ moves up to wire $j$ and then down. So line $y$ changes its direction on wire $j$. It makes at least one move in each direction, so $0<y<n-1$. Suppose that $w$ is a one-turn word. If the change is from down to up, then line $y$ has made all its $n-1-y$ moves down and none of its moves up, so it is on wire $n-1$. If the change is from up to down, then it has made all its $y$ moves up and no move down, so it is on wire $0$. Both contradict $1\le j\le n-2$. So $w$ is not a one-turn word.
+
+\emph{The value of $s(y)$.} Line $y$ starts on wire $y$, and $1\le y\le n-2$. Its first move is made by the first letter that acts on wire $y$. This move is up if and only if that letter is the comparator $y-1$. In a one-turn word, the first move of line $y$ is up if and only if $s(y)=1$.
+\end{proof}
+
+This is (ii)$\,\Leftrightarrow\,$(iii), and the proof of Theorems~\ref{thm:classes} and~\ref{thm:equality} is complete.
+
+\subsection{The odd--even word}
+
+\begin{corollary}\label{cor:oddeven}
+Let $n\ge3$. The odd--even word $w$ of $S_n$ is an alternating reduced word of $w_0$, with $s(y)=1$ if $y$ is odd and $s(y)=0$ if $y$ is even. So $\syn(w)=\binom{n+1}4$ and $\add(w)=\binom n4$. For lines $a<b<c<d$, the only synergistic pair among $\{ab,cd\}$, $\{ac,bd\}$ and $\{ad,bc\}$ is $\{ac,bd\}$ if $b\equiv c\pmod2$, and $\{ad,bc\}$ otherwise.
+\end{corollary}
+
+\begin{proof}
+The comparators $j-1$ and $j$ are in rounds of different parity, so they alternate in $w$. We show that $w$ is a reduced word of $w_0$. The comparators of one round act on disjoint pairs of wires. So in round $r$, the line on wire $i$ moves as follows. If $i\equiv r\pmod2$, it moves down by one wire, except that it stays where it is if $i=n-1$. If $i\not\equiv r\pmod2$, it moves up by one wire, except that it stays where it is if $i=0$.
+
+If a line moves down in round $r$, to wire $i$, then $i\equiv r+1$, so in round $r+1$ it moves down again, or it stays if $i=n-1$. If a line moves up in round $r$, to wire $i$, then $i\not\equiv r+1$, so in round $r+1$ it moves up again, or it stays if $i=0$. If a line stays on wire $n-1$ in round $r$, then $n-1\equiv r$, so it moves up in round $r+1$. If a line stays on wire $0$ in round $r$, then $0\not\equiv r$, so it moves down in round $r+1$.
+
+Let $y$ be even. Line $y$ is on wire $y\equiv0$ at the start of round $0$. So it moves down in the first $n-1-y$ rounds, until it is on wire $n-1$. It stays there in the next round, and it moves up in the remaining $y$ rounds. Let $y$ be odd. Then line $y$ moves up in the first $y$ rounds, until it is on wire $0$. It stays there in the next round, and it moves down in the remaining $n-1-y$ rounds. In both cases it ends on wire $n-1-y$. So the final sequence is $(n-1,\dots,1,0)$. Every line moves $n-1$ times, and every letter moves two lines. So $w$ has $\frac12n(n-1)$ letters. Each letter changes the number of inversions of the sequence by $+1$ or $-1$, and the final sequence has $\frac12n(n-1)$ inversions. So every letter changes it by $+1$, that is, at each letter the upper of the two exchanged lines is the smaller one. Hence $w$ is a reduced word of $w_0$.
+
+By Theorem~\ref{thm:classes}, $w$ is a one-turn word and $\syn(w)=\binom{n+1}4$, and \eqref{eq:add} gives $\add(w)$. The first letter that acts on wire $y$ is the comparator $y-1$ if and only if $y-1$ is even. So Lemma~\ref{lem:alternating} gives $s(y)$. The last claim is Proposition~\ref{prop:oneturn} with Theorem~\ref{thm:quads}.
+\end{proof}
+
+\section{The gap: proof of Theorem~\ref{thm:gap}}\label{sec:gap}
+
+\begin{lemma}\label{lem:grid}
+Let $r,s\ge1$, and let a grid with $r$ rows and $s$ columns be filled with zeros and ones, not all equal. Then there are at least $r+s-2$ pairs of cells that lie in the same row or in the same column and have different entries.
+\end{lemma}
+
+\begin{proof}
+Call a row or a column mixed if it contains both a zero and a one. A mixed row with $i$ ones and $s-i$ zeros contains $i(s-i)\ge s-1$ pairs of cells with different entries. In the same way a mixed column contains at least $r-1$ such pairs. If there are a mixed row and a mixed column, this gives at least $(s-1)+(r-1)$ pairs. If no row is mixed, then every row is constant. As the entries are not all equal, there are a row of zeros and a row of ones. So $r\ge2$ and all $s$ columns are mixed. This gives at least $s(r-1)$ pairs, and $s(r-1)-(r+s-2)=(s-1)(r-2)\ge0$. If no column is mixed, the same argument with rows and columns exchanged gives at least $r(s-1)\ge r+s-2$ pairs.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound in Theorem~\ref{thm:gap}]
+Let $w$ be a reduced word of $w_0$ with $\syn(w)<\binom{n+1}4$. By Theorem~\ref{thm:classes}, $w$ is not a one-turn word. So there is a line $y$ with $0<y<n-1$ such that $o(xyz)$ is not the same for all $x<y<z$. Consider the grid whose rows are the $y$ lines $x<y$, whose columns are the $n-1-y$ lines $z>y$, and whose entry in the cell $(x,z)$ is $o(xyz)$. By Lemma~\ref{lem:grid} it has at least $y+(n-1-y)-2=n-3$ pairs of cells in the same row or column with different entries. Each of these pairs of cells gives a $4$-set of lines that contains no synergistic pair:
+\begin{itemize}
+\item Cells $(x,z)$ and $(x,z')$ with $z<z'$ give the $4$-set $\{x<y<z<z'\}$. Here $o(xyz)\ne o(xyz')$. For $(a,b,c,d)=(x,y,z,z')$ this says $o(abc)\ne o(abd)$, so by Lemma~\ref{lem:orders} the $4$-set contains no synergistic pair.
+\item Cells $(x,z)$ and $(x',z)$ with $x<x'$ give the $4$-set $\{x<x'<y<z\}$. Here $o(xyz)\ne o(x'yz)$. For $(a,b,c,d)=(x,x',y,z)$ this says $o(acd)\ne o(bcd)$, so by Lemma~\ref{lem:orders} the $4$-set contains no synergistic pair.
+\end{itemize}
+Different pairs of cells give different $4$-sets. Indeed $y$ is the second smallest line of the $4$-set in the first case and the third smallest in the second case, and the other three lines determine the two cells. So at least $n-3$ sets of four lines contain no synergistic pair, and \eqref{eq:count} gives $\syn(w)\le\binom{n+1}4-(n-3)$.
+\end{proof}
+
+\begin{proof}[Proof that the value is attained]
+The bubble word starts with pass $0$, which is $0,1,2,\dots,n-2$, and pass $1$, which is $0,1,\dots,n-3$. The first letter of pass $1$ is the comparator $0$. It can be moved to the left past the comparators $n-2,\dots,3,2$ of pass $0$ by commutations. This gives a word $w_1=(0,1,0,v)$ in the commutation class of the bubble word, where $v$ is the sequence of the remaining letters. Let $w_2=(1,0,1,v)$.
+
+The first three letters of $w_1$ exchange the pairs of lines $01$, $02$, $12$, in this order. The first three letters of $w_2$ exchange $12$, $02$, $01$, in this order. In both words the sequence at time $3$ is $(2,1,0,3,\dots,n-1)$. So from then on the letters of $w_1$ and $w_2$ exchange the same lines at the same times, and $w_2$ is a reduced word of $w_0$.
+
+\emph{The $4$-sets that contain the lines $0,1,2$.} These are the $n-3$ sets $\{0,1,2,d\}$ with $d\ge3$. In $w_2$, letter $12$ comes before letter $01$, so $o(012)=0$. Letter $01$ is one of the first three letters and letter $1d$ is not, so $o(01d)=1$. By Lemma~\ref{lem:orders} for $(a,b,c,d)=(0,1,2,d)$, these $4$-sets contain no synergistic pair.
+
+\emph{The other $4$-sets $a<b<c<d$.} The letters $ac$ and $bd$ are at positions greater than $3$ in both words. Indeed, $a<b<c$, so $ac$ could only be $02$ among $01$, $02$, $12$, and then $b=1$ and the $4$-set contains the lines $0,1,2$. And $b\ge1$ and $d\ge b+2\ge3$, so $bd$ is not one of them. The words $(0,1,0)$ and $(1,0,1)$ are reduced words of $w_0$ in $S_3$, so both sort the first three wires (Corollary~\ref{cor:full}), and they do not touch the other wires. So for every input, the networks $w_1$ and $w_2$ have the same state at time $3$. This remains true when letters at positions greater than $3$ are deleted, and these letters are the same in both words. So $D(S)$ has the same value in $w_1$ and $w_2$ for every set $S$ of such letters, and so has $\eps(ac,bd)$. Commutations do not change this value either. In the bubble word it is positive by Theorem~\ref{thm:bubble}(c). Hence it is positive in $w_2$.
+
+So exactly $n-3$ of the $4$-sets contain no synergistic pair of $w_2$, and \eqref{eq:count} gives $\syn(w_2)=\binom{n+1}4-(n-3)$. Since $n\ge4$, this is smaller than $\binom{n+1}4$, which is the largest value of $\syn$ by Theorem~\ref{thm:sharp}. By the upper bound there is no value between the two. So it is the second largest value.
+\end{proof}
+
+\section{Computer checks}\label{sec:checks}
+
+The proofs above do not depend on a computer. As an independent test, a program simulates the networks on all $2^n$ inputs and computes every value $\eps(e,f)$ from the definition, for one word in each commutation class. For $n=3,\dots,8$ there are $2$, $8$, $62$, $908$, $24\,698$ and $1\,232\,944$ classes. Theorems~\ref{thm:main}, \ref{thm:triples} and~\ref{thm:quads} hold in all of them. A second program, written separately, lists the classes in another way. It confirms these counts, Theorem~\ref{thm:main} and the signs in Theorems~\ref{thm:triples} and~\ref{thm:quads}. It also finds that exactly $2^{n-2}$ classes attain the bound for $n=3,\dots,8$, and that the second largest value of $\syn$ is $\binom{n+1}4-(n-3)$ for $n=4,\dots,8$.
+
+The steps of the proofs were also compared with direct simulation:
+\begin{itemize}
+\item Lemma~\ref{lem:heights} on one word of each class for $n\le5$, and for $n\le5$ also with the published formula in the remark after it;
+\item Lemma~\ref{lem:phi} for all sets when $n\le6$;
+\item Lemmas~\ref{lem:failing} to~\ref{lem:interacting} and the explicit inputs of Section~\ref{sec:triples} on one word of each class for $n\le6$ and on $360$ random words for $n=7$ and $8$;
+\item Lemma~\ref{lem:orders} on all classes for $4\le n\le6$;
+\item Theorems~\ref{thm:equality}, \ref{thm:gap} and~\ref{thm:classes} and Lemmas~\ref{lem:above}, \ref{lem:sameclass} and~\ref{lem:alternating} on all classes for $4\le n\le7$;
+\item Theorem~\ref{thm:bubble}, Corollary~\ref{cor:oddeven} and the word $w_2$ of Section~\ref{sec:gap} for $n\le10$;
+\item Proposition~\ref{prop:oneturn} for all alternating classes with $n\le9$, and every set and every inequality in its proof for $n\le8$;
+\item Lemma~\ref{lem:grid} on all grids with at most $4$ rows, $8$ columns and $16$ cells.
+\end{itemize}
+
+\section{Formal verification}\label{sec:lean}
+
+Part of this paper is formalized in the proof assistant Lean, version 4.37.1, with the library Mathlib, version 4.37.1. The following results are checked there, for all $n$:
+\begin{itemize}
+\item Theorem~\ref{thm:main} (the one-third theorem) and Theorem~\ref{thm:sharp} (sharpness);
+\item Theorem~\ref{thm:triples} (three lines) and Theorem~\ref{thm:quads} (four lines);
+\item Lemmas~\ref{lem:heights} to~\ref{lem:interacting} and Corollary~\ref{cor:full}, on which these theorems rest, and the part of Lemma~\ref{lem:orders} that Theorem~\ref{thm:quads} needs;
+\item Theorem~\ref{thm:bubble}(a) and~(b), that is, the bubble word is a reduced word of $w_0$, with the stated sets $L_e$ and $R_e$, the sets $F_{im}$ and the formula for $D(\{im\})$;
+\item from Theorem~\ref{thm:bubble}(c), only the inequality $\eps(ac,bd)\ge1$.
+\end{itemize}
+The following results are \emph{not} formalized: the exact formula for $\eps(ac,bd)$ in Theorem~\ref{thm:bubble}(c), Theorem~\ref{thm:equality} (equality), Theorem~\ref{thm:gap} (gap), Theorem~\ref{thm:classes} (the words that attain the bound) and Corollary~\ref{cor:oddeven} (the odd--even word), together with the lemmas and the proposition of Sections~\ref{sec:equality} and~\ref{sec:gap}. For these the paper relies on the written proofs.
+
+The formal proofs contain no \texttt{sorry}, the keyword that marks a missing proof in Lean, and they use no axioms beyond the three standard ones of Lean (\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}). The formal definitions of $D$, $\eps$ and $\syn$ were compared with a separate program on all reduced words of $w_0$ for $n=3$ and $n=4$. The code will be available at \url{https://github.com/Lawl1et-1/one-third-law}.
+
+\section*{Acknowledgements}
+
+The author used an AI assistant (Claude, Anthropic) for the proofs, the computations, the writing and the Lean formalization. The results were checked by computer for small $n$ (Section~\ref{sec:checks}), and Theorems~\ref{thm:main}, \ref{thm:sharp}, \ref{thm:triples} and~\ref{thm:quads} were formally verified in Lean~4.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\bibitem{CP} M. Chan and N. Pflueger, Relative Richardson varieties, \emph{Math. Proc. Cambridge Philos. Soc.} \textbf{175} (2023), no.~1, 161--186; arXiv:1909.12414 (the numbering is that of the preprint).
+\bibitem{D} C. Defant, Permutons from Demazure products, preprint, arXiv:2505.15630, 2025.
+\bibitem{FW} S. Felsner and H. Weil, Sweeps, arrangements and signotopes, \emph{Discrete Appl. Math.} \textbf{109} (2001), no.~1, 67--94.
+\bibitem{GMS} G. Gutierres, R. Mamede and J. L. Santos, Commutation classes of the reduced words for the longest element of $\mathfrak{S}_n$, \emph{Electron. J. Combin.} \textbf{27} (2020), no.~2, Paper P2.21.
+\bibitem{MS} Yu.~I. Manin and V.~V. Schechtman, Arrangements of hyperplanes, higher braid groups and higher Bruhat orders, \emph{Adv. Stud. Pure Math.} \textbf{17} (1989), 289--308.
+\bibitem{P} N. Pflueger, An extended Demazure product on integer permutations via min-plus matrix multiplication, preprint, arXiv:2206.14227, 2022, revised 2026.
+\bibitem{PP} V. Pilaud and M. Pocchiola, Multitriangulations, pseudotriangulations and primitive sorting networks, preprint, arXiv:1009.5344.
+\bibitem{PS} V. Pilaud and F. Santos, The brick polytope of a sorting network, \emph{European J. Combin.} \textbf{33} (2012), no.~4, 632--662; arXiv:1103.2731.
+\bibitem{T1} A. Tiskin, Semi-local string comparison: algorithmic techniques and applications, preprint, arXiv:0707.3619.
+\bibitem{T2} A. Tiskin, Fast distance multiplication of unit-Monge matrices, \emph{Algorithmica} \textbf{71} (2015), no.~4, 859--888.
+\end{thebibliography}
+
+\end{document}

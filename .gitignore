@@ -1,0 +1,25 @@
+# Lean
+.lake/
+build/
+*.olean
+*.ilean
+
+# LaTeX
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv
+
+# C and Python
+*.exe
+*.o
+/classes
+/classes_bfs
+/classes_rec
+/exhaustive
+/lemma3_all_words
+__pycache__/
+*.pyc
