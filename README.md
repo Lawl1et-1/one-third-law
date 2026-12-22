@@ -1,5 +1,7 @@
 # The one-third theorem for primitive sorting networks
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25530611.svg)](https://doi.org/10.5281/zenodo.25530611)
+
 Paper, Lean 4 formalization and computer checks. Author: Rayan Bensalem, Numidia Institute of Technology, Algeria.
 
 **Paper:** [paper/Bensalem_One-Third_Law_Sorting_Networks.pdf](paper/Bensalem_One-Third_Law_Sorting_Networks.pdf)
@@ -84,13 +86,14 @@ The author used an AI assistant (Claude, Anthropic) for 2 proofs (the triple lem
 
 ## How to cite
 
-Rayan Bensalem, *The one-third theorem for primitive sorting networks*, 2026, https://github.com/Lawl1et-1/one-third-law
+Rayan Bensalem, *The one-third theorem for primitive sorting networks*, 2026, https://github.com/Lawl1et-1/one-third-law, DOI: [10.5281/zenodo.25530611](https://doi.org/10.5281/zenodo.25530611)
 
 ```bibtex
 @misc{Bensalem2026OneThird,
   author = {Bensalem, Rayan},
   title  = {The one-third theorem for primitive sorting networks},
   year   = {2026},
+  doi    = {10.5281/zenodo.25530611},
   url    = {https://github.com/Lawl1et-1/one-third-law}
 }
 ```
