@@ -80,7 +80,7 @@ The comments in the programs use working names for the theorems:
 
 ## Use of AI
 
-The author used an AI assistant (Claude, Anthropic) for the proofs, the computations, the writing and the Lean formalization. The results were checked by computer for small n (Section 10), and Theorems 1, 2, 5 and 6 were formally verified in Lean 4.
+The author used an AI assistant (Claude, Anthropic) for 2 proofs (the triple lemma (C4, Theorem 5) and the four-line lemma (C5, Theorem 6)) and for the Lean formalization. The results were checked by computer for small n (Section 10), and Theorems 1, 2, 5 and 6 were formally verified in Lean 4.
 
 ## How to cite
 
