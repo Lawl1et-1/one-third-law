@@ -16,6 +16,7 @@
 \newtheorem{lemma}{Lemma}
 \newtheorem{proposition}[lemma]{Proposition}
 \newtheorem{corollary}{Corollary}
+\newtheorem{question}{Question}
 \theoremstyle{definition}
 \newtheorem*{definition}{Definition}
 \newtheorem*{remark}{Remark}
@@ -28,6 +29,8 @@
 \newcommand{\abs}[1]{\lvert #1\rvert}
 \newcommand{\sm}{\smallsetminus}
 
+\usepackage{titlesec}
+\titleformat{\section}{\centering\normalfont\fontencoding{OT1}\fontfamily{cmr}\fontshape{sc}\large}{\thesection.}{0.5em}{}
 \setlist{topsep=3pt,itemsep=1pt,parsep=0pt,partopsep=0pt,leftmargin=2.6em}
 \allowdisplaybreaks
 
@@ -43,7 +46,22 @@ Numidia Institute of Technology, Algeria\\
 \noindent A primitive sorting network on $n$ wires with the least possible number $N=\binom n2$ of comparators is a reduced word of the longest permutation of $S_n$. We call a pair of its comparators synergistic if deleting both of them leaves more $0$--$1$ inputs unsorted than the two single deletions do in total. We prove that at most $\binom{n+1}4$ pairs are synergistic, which is exactly one third of all pairs. This bound is attained for every $n\ge3$, and the networks that attain it are exactly those in which neighbouring comparators alternate. These networks form $2^{n-2}$ commutation classes. Bubble sort and odd--even transposition sort are among them, and for bubble sort we give explicit formulas. For $n\ge4$ the second largest number of synergistic pairs is $\binom{n+1}4-(n-3)$. The one-third bound, its sharpness and the underlying results on three and four lines are formally verified in Lean~4.
 \end{abstract}
 
-\section{Results}
+\medskip
+\noindent\textbf{Keywords:} sorting networks, reduced words, longest permutation, pseudoline arrangements, $0$--$1$ principle, Lean.
+
+\noindent\textbf{MSC 2020:} 05A05 (primary); 05A20, 68P10, 68V20 (secondary).
+
+\section{Introduction}
+
+A sorting network sorts its input by a fixed sequence of comparators. What happens when some of them fail? Networks that still sort when a few comparators are faulty have been studied since the work of Yao and Yao~\cite{YY}. Here we ask a different question: in a network that has no comparator to spare, how do two failures interact?
+
+We consider \emph{primitive} sorting networks, in which every comparator acts on two neighbouring wires. On $n$ wires such a network has at least $N=\binom n2$ comparators. In a network with exactly $N$ comparators, deleting any single one leaves some inputs unsorted. Deleting two comparators can do more harm than the two single deletions do in total. We then call the pair \emph{synergistic}.
+
+Our main result (Theorem~\ref{thm:main}) is that at most one third of all pairs are synergistic. The bound is attained for every $n\ge3$ (Theorem~\ref{thm:sharp}), and exactly by the networks in which neighbouring comparators alternate (Theorem~\ref{thm:equality}), such as bubble sort. For $n\ge4$ there is a gap below the maximum (Theorem~\ref{thm:gap}).
+
+The networks that we study are the reduced words of the longest permutation of $S_n$, a classical object in combinatorics. Words from which one letter is deleted appear in recent work of Li, Yin, Yu and Zeng~\cite{LYYZ} on random permutations. We study two deletions, and we count the inputs that are no longer sorted. To the best of our knowledge, the bound for pairs is new. Section~\ref{sec:results} states the results, gives an example on four wires and describes what was known before. Section~\ref{sec:open} contains open questions.
+
+\section{Definitions and main results}\label{sec:results}
 
 \paragraph{Networks.} Consider $n$ wires, numbered $0,\dots,n-1$ from top to bottom. The \emph{primitive comparator} $i$, for $0\le i\le n-2$, acts on wires $i$ and $i+1$: it puts the minimum of the two values on wire $i$ and the maximum on wire $i+1$. A word $w=(i_1,\dots,i_N)$ is a network whose comparators are applied from left to right. A \emph{letter} is a position $t$ in the word $w$, and it stands for the comparator $i_t$. An \emph{input} is always a vector $x\in\{0,1\}^n$. An output is \emph{sorted} if it is non-decreasing from top to bottom.
 
@@ -115,6 +133,52 @@ So $\syn(w)=\binom{n+1}4$ if and only if every $4$-set of lines contains a syner
 \begin{equation}\label{eq:add}
   \text{if }\syn(w)=\binom{n+1}4,\text{ then }\add(w)=\binom n4 .
 \end{equation}
+
+\paragraph{An example.} Let $n=4$ and take the bubble word $w=(0,1,2,0,1,0)$ (Figure~\ref{fig:four}, left). Its letters exchange, in this order, the lines $01$, $02$, $03$, $12$, $13$ and $23$. The numbers of unsorted inputs after one deletion are
+\[
+\begin{array}{c|cccccc}
+ e & 01&02&03&12&13&23\\[2pt]\hline
+ \rule{0pt}{2.6ex}D(\{e\}) & 1&3&7&1&4&1
+\end{array}
+\]
+For instance, without the letter $01$ only the input $1000$ is left unsorted, and without the letter $12$ only the input $1100$. (We write an input as the word of its values on the wires $0,1,2,3$.) Without both letters, the four inputs $1000$, $1001$, $1010$ and $1100$ are left unsorted (Figure~\ref{fig:four}, right). So $\eps(01,12)=4-1-1=2$, and this pair is synergistic. Table~\ref{tab:four} shows the values for all $\binom62=15$ pairs. Exactly five of them are positive, and $5=\binom54$ is one third of $15$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.82cm,y=0.72cm,thick]
+  \begin{scope}
+    \foreach \w in {0,1,2,3} {\draw (0.3,-\w)--(6.7,-\w); \node[left,gray] at (0.3,-\w) {\small wire $\w$};}
+    \foreach \t/\w/\l in {1/0/01,2/1/02,3/2/03,4/0/12,5/1/13,6/0/23} {
+      \draw (\t,-\w)--(\t,-\w-1); \fill (\t,-\w) circle (1.8pt); \fill (\t,-\w-1) circle (1.8pt);
+      \node[right,inner sep=2pt] at (\t,-\w-0.5) {\small $\l$};}
+  \end{scope}
+  \begin{scope}[xshift=7.6cm]
+    \foreach \w/\i/\o in {0/1/0,1/0/1,2/0/0,3/1/1} {\draw (0.3,-\w)--(6.7,-\w); \node[left] at (0.3,-\w) {$\i$}; \node[right] at (6.7,-\w) {$\o$};}
+    \foreach \t/\w/\l in {2/1/02,3/2/03,5/1/13,6/0/23} {
+      \draw (\t,-\w)--(\t,-\w-1); \fill (\t,-\w) circle (1.8pt); \fill (\t,-\w-1) circle (1.8pt);
+      \node[right,inner sep=2pt] at (\t,-\w-0.5) {\small $\l$};}
+    \foreach \t/\w/\l in {1/0/01,4/0/12} {
+      \draw[gray,densely dotted] (\t,-\w)--(\t,-\w-1);
+      \node[right,gray,inner sep=2pt] at (\t,-\w-0.5) {\small $\l$};}
+  \end{scope}
+\end{tikzpicture}
+\caption{Left: the bubble word on four wires. Each vertical segment is a comparator, labelled by the two lines that it exchanges. Right: without the letters $01$ and $12$ the input $1001$ leaves the network as $0101$, which is not sorted. If only one of the two letters is deleted, this input is still sorted.}
+\label{fig:four}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+$\begin{array}{c|rrrrr}
+ \eps(e,f) & 02&03&12&13&23\\[2pt]\hline
+ \rule{0pt}{2.6ex}01 & -1&-1&\mathbf{2}&\mathbf{1}&0\\
+ 02 & &-3&-1&\mathbf{2}&\mathbf{1}\\
+ 03 & &&-1&-4&-1\\
+ 12 & &&&-1&\mathbf{1}\\
+ 13 & &&&&-1
+\end{array}$
+\caption{The values $\eps(e,f)$ for the bubble word on four wires. The five synergistic pairs are in bold.}
+\label{tab:four}
+\end{table}
 
 Sections~\ref{sec:heights} to~\ref{sec:interacting} give an exact description of the sets $F_S$ for sets $S$ of one or two letters. Sections~\ref{sec:triples} and~\ref{sec:quads} prove Theorems~\ref{thm:triples} and~\ref{thm:quads}, Section~\ref{sec:bubble} proves Theorem~\ref{thm:sharp}, and Sections~\ref{sec:equality} and~\ref{sec:gap} prove Theorems~\ref{thm:equality} and~\ref{thm:gap}.
 
@@ -212,7 +276,7 @@ Take $s=0$ and $y=x$ in Lemma~\ref{lem:heights}. Then $c_j(x)=\abs{x\cap[j]}$ an
 \end{proof}
 
 \begin{remark}
-The reduced words of $w_0$ are exactly the primitive networks that sort every input with the least number of comparators. This is well known, and we do not use it. Here is the short proof. Let a primitive network sort every input. Then it also sorts the sequence $(n-1,\dots,1,0)$. Indeed, for each $c$ the map $v\mapsto\iv{v\ge c}$ is monotone, so it commutes with the comparators, and the network sorts the image of the sequence under this map. The sequence has $\binom n2$ inversions, and a comparator removes at most one of them. So the network has at least $\binom n2$ comparators. If it has exactly $\binom n2$, then each of them removes an inversion, that is, it exchanges its two entries. If we now replace each entry $v$ by $n-1-v$, we get the two properties that define a reduced word of $w_0$ in Section~1. The converse is Corollary~\ref{cor:full}.
+The reduced words of $w_0$ are exactly the primitive networks that sort every input with the least number of comparators. This is well known, and we do not use it. Here is the short proof. Let a primitive network sort every input. Then it also sorts the sequence $(n-1,\dots,1,0)$. Indeed, for each $c$ the map $v\mapsto\iv{v\ge c}$ is monotone, so it commutes with the comparators, and the network sorts the image of the sequence under this map. The sequence has $\binom n2$ inversions, and a comparator removes at most one of them. So the network has at least $\binom n2$ comparators. If it has exactly $\binom n2$, then each of them removes an inversion, that is, it exchanges its two entries. If we now replace each entry $v$ by $n-1-v$, we get the two properties that define a reduced word of $w_0$ in Section~\ref{sec:results}. The converse is Corollary~\ref{cor:full}.
 \end{remark}
 
 \begin{lemma}[Properties of $\varphi$]\label{lem:phi}
@@ -810,9 +874,33 @@ The following results are \emph{not} formalized: the exact formula for $\eps(ac,
 
 The formal proofs contain no \texttt{sorry}, the keyword that marks a missing proof in Lean, and they use no axioms beyond the three standard ones of Lean (\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}). The formal definitions of $D$, $\eps$ and $\syn$ were compared with a separate program on all reduced words of $w_0$ for $n=3$ and $n=4$. The code is available at \url{https://github.com/Lawl1et-1/one-third-law}.
 
+\section{Open questions}\label{sec:open}
+
+\paragraph{Convex quadrilaterals.} Lemma~\ref{lem:orders} has a geometric meaning. Take $n$ points in the plane in general position, numbered by increasing $x$-coordinate, and sort the lines through two of them by slope. If no two slopes are equal, this gives a reduced word of $w_0$ in which $o(xyz)$ records whether $y$ lies below or above the segment $xz$. Four points $a<b<c<d$ are then in convex position if and only if $o(abc)=o(abd)$ and $o(acd)=o(bcd)$. The diagonals of the quadrilateral are $ac$ and $bd$ if the four values are equal, and $ad$ and $bc$ otherwise. So by Lemma~\ref{lem:orders}, a synergistic pair with four different lines is always the pair of diagonals of a convex quadrilateral. For a general reduced word we say that a $4$-set of lines is \emph{convex} if it satisfies the same two equations.
+
+The converse is false. For $n=4$, the diagonals of a convex $4$-set form a synergistic pair in all $8$ commutation classes. For $n=5$ the diagonals of every convex $4$-set are synergistic in only $58$ of the $62$ classes, and for $n=6$ in $715$ of the $908$.
+
+\begin{question}
+Which convex $4$-sets of lines contain a synergistic pair?
+\end{question}
+
+\paragraph{The least number of synergistic pairs.} By~\eqref{eq:count}, $\syn(w)\ge\binom n3$. For $n=3,4,5,6$ the least value of $\syn(w)$ is $1$, $4$, $11$ and $23$. This is $\binom n3$ plus $0$, $0$, $1$ and $3$, which are also the least numbers of convex quadrilaterals among $n$ points in general position.
+
+\begin{question}
+What is the least value of $\syn(w)$ for each $n$? Is it always $\binom n3$ plus the least number of convex $4$-sets?
+\end{question}
+
+\paragraph{Three deletions.} For a set $S$ of three letters, compare $D(S)$ with the sum of the three numbers $D(\{e\})$, $e\in S$. For $n=3,4,5,6$, the largest number of sets $S$ for which $D(S)$ exceeds this sum is $0$, $9$, $65$ and $277$, out of $1$, $20$, $120$ and $455$. In these cases the largest number is attained by an alternating word.
+
+\begin{question}
+What is the largest number of such sets of three letters for each $n$, and is it always attained by an alternating word?
+\end{question}
+
+The numbers in this section were computed for one word in each commutation class. They are not part of the proofs.
+
 \section*{Acknowledgements}
 
-The author used an AI assistant (Claude, Anthropic) for 2 proofs (the triple lemma (C4, Theorem~\ref{thm:triples}) and the four-line lemma (C5, Theorem~\ref{thm:quads})) and for the Lean formalization. The results were checked by computer for small $n$ (Section~\ref{sec:checks}), and Theorems~\ref{thm:main}, \ref{thm:sharp}, \ref{thm:triples} and~\ref{thm:quads} were formally verified in Lean~4.
+The author used an AI assistant (Claude, Anthropic) for 2 proofs (the triple lemma (C4, Theorem~\ref{thm:triples}) and the four-line lemma (C5, Theorem~\ref{thm:quads})), for parts of the text and for the Lean formalization. The results were checked by computer for small $n$ (Section~\ref{sec:checks}), and Theorems~\ref{thm:main}, \ref{thm:sharp}, \ref{thm:triples} and~\ref{thm:quads} were formally verified in Lean~4.
 
 \begin{thebibliography}{99}
 \setlength{\itemsep}{2pt}
@@ -820,12 +908,14 @@ The author used an AI assistant (Claude, Anthropic) for 2 proofs (the triple lem
 \bibitem{D} C. Defant, Permutons from Demazure products, preprint, \href{https://arxiv.org/abs/2505.15630}{arXiv:2505.15630}, 2025.
 \bibitem{FW} S. Felsner and H. Weil, Sweeps, arrangements and signotopes, \emph{Discrete Appl. Math.} \textbf{109} (2001), no.~1, 67--94.
 \bibitem{GMS} G. Gutierres, R. Mamede and J. L. Santos, Commutation classes of the reduced words for the longest element of $\mathfrak{S}_n$, \emph{Electron. J. Combin.} \textbf{27} (2020), no.~2, Paper P2.21.
+\bibitem{LYYZ} J. Li, H. Yin, W. Yu and S. Zeng, Random permutations from Bott--Samelson varieties, preprint, \href{https://arxiv.org/abs/2605.26009}{arXiv:2605.26009}, 2026.
 \bibitem{MS} Yu.~I. Manin and V.~V. Schechtman, Arrangements of hyperplanes, higher braid groups and higher Bruhat orders, \emph{Adv. Stud. Pure Math.} \textbf{17} (1989), 289--308.
 \bibitem{P} N. Pflueger, An extended Demazure product on integer permutations via min-plus matrix multiplication, preprint, \href{https://arxiv.org/abs/2206.14227}{arXiv:2206.14227}, 2022, revised 2026.
 \bibitem{PP} V. Pilaud and M. Pocchiola, Multitriangulations, pseudotriangulations and primitive sorting networks, preprint, \href{https://arxiv.org/abs/1009.5344}{arXiv:1009.5344}.
 \bibitem{PS} V. Pilaud and F. Santos, The brick polytope of a sorting network, \emph{European J. Combin.} \textbf{33} (2012), no.~4, 632--662; \href{https://arxiv.org/abs/1103.2731}{arXiv:1103.2731}.
 \bibitem{T1} A. Tiskin, Semi-local string comparison: algorithmic techniques and applications, preprint, \href{https://arxiv.org/abs/0707.3619}{arXiv:0707.3619}.
 \bibitem{T2} A. Tiskin, Fast distance multiplication of unit-Monge matrices, \emph{Algorithmica} \textbf{71} (2015), no.~4, 859--888.
+\bibitem{YY} A. C. Yao and F. F. Yao, On fault-tolerant networks for sorting, \emph{SIAM J. Comput.} \textbf{14} (1985), no.~1, 120--128.
 \end{thebibliography}
 
 \end{document}
